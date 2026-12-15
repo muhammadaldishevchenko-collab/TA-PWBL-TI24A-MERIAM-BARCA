@@ -1,3 +1,6 @@
 export declare class AppService {
-    getHello(): string;
+    health(): {
+        success: boolean;
+        message: string;
+    };
 }
