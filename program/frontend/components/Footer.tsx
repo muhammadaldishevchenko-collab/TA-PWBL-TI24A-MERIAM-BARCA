@@ -10,7 +10,16 @@ export default function Footer() {
           <p className="mt-2 text-sm text-white/80">📞 {HOSPITAL.phone}</p>
           <p className="text-sm text-white/80">✉️ {HOSPITAL.email}</p>
         </div>
-        {/* kolom jam (F23) */}
+
+        <div>
+          <h3 className="mb-3 text-lg font-bold">Jam Layanan</h3>
+          <p className="text-sm text-white/80">Poliklinik: {HOSPITAL.clinicHours}</p>
+          <p className="text-sm text-white/80">IGD & Farmasi: 24 jam</p>
+          <h4 className="mb-1 mt-4 font-semibold">Jam Besuk</h4>
+          {HOSPITAL.visitHours.map((h) => (
+            <p key={h} className="text-sm text-white/80">{h}</p>
+          ))}
+        </div>
         {/* kolom asuransi (F24) */}
       </div>
       <div className="border-t border-white/20 py-4 text-center text-xs text-white/70">
