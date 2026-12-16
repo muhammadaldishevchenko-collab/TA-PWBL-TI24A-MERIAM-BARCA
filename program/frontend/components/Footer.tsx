@@ -20,7 +20,15 @@ export default function Footer() {
             <p key={h} className="text-sm text-white/80">{h}</p>
           ))}
         </div>
-        {/* kolom asuransi (F24) */}
+
+        <div>
+          <h3 className="mb-3 text-lg font-bold">Asuransi Rekanan</h3>
+          <ul className="flex flex-wrap gap-2">
+            {INSURANCES.map((i) => (
+              <li key={i} className="rounded-full bg-white/10 px-3 py-1 text-xs">{i}</li>
+            ))}
+          </ul>
+        </div>
       </div>
       <div className="border-t border-white/20 py-4 text-center text-xs text-white/70">
         © {new Date().getFullYear()} {HOSPITAL.name}. Proyek tugas akhir Pemrograman Web Berbasis Layanan.
