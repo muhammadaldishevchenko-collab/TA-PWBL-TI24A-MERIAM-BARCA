@@ -1,6 +1,6 @@
 import { randomInt } from 'crypto';
 
-// Huruf & angka yang mudah dibaca (tanpa O/0, I/1)
+// Huruf & angka yang mudah dibaca (tanpa O/0 dan I/1 yang mirip)
 const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 // Hasil contoh: HSD-2026-K7M2
