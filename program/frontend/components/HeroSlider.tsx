@@ -8,17 +8,21 @@ export default function HeroSlider() {
   const total = SLIDES.length;
   const next = useCallback(() => setIndex((i) => (i + 1) % total), [total]);
   const prev = useCallback(() => setIndex((i) => (i - 1 + total) % total), [total]);
+  const [hovered, setHovered] = useState(false);
 
 useEffect(() => {
+  if (hovered) return;
   const timer = setInterval(next, 5000);
-  return () => clearInterval(timer); // bersihkan timer agar tidak menumpuk
-}, [next]);
+  return () => clearInterval(timer);
+}, [hovered, next]);
 
   return (
     <section
       className="relative h-[320px] w-full overflow-hidden bg-primary sm:h-[420px] lg:h-[520px]"
       aria-roledescription="carousel"
       aria-label="Sorotan layanan RS Husada"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
       {SLIDES.map((s, i) => (
         <div
