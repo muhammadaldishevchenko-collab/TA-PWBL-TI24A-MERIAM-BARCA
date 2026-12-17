@@ -27,6 +27,17 @@ useEffect(() => {
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
 
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            prev();
+        } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                next();
+            }
+        }}
+
       
     >
       {SLIDES.map((s, i) => (
