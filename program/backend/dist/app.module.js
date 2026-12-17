@@ -12,6 +12,7 @@ const config_1 = require("@nestjs/config");
 const typeorm_1 = require("@nestjs/typeorm");
 const app_controller_1 = require("./app.controller");
 const app_service_1 = require("./app.service");
+const typeorm_naming_strategies_1 = require("typeorm-naming-strategies");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -28,7 +29,8 @@ exports.AppModule = AppModule = __decorate([
                     username: config.get('DB_USER'),
                     password: config.get('DB_PASSWORD'),
                     database: config.get('DB_NAME'),
-                    autoLoadEntities: true,
+                    entities: [__dirname + '/**/*.entity{.ts,.js}'],
+                    namingStrategy: new typeorm_naming_strategies_1.SnakeNamingStrategy(),
                     synchronize: true,
                 }),
             }),
