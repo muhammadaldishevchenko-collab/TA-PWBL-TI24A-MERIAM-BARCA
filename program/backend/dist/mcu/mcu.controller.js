@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.McuController = void 0;
 const common_1 = require("@nestjs/common");
+const create_mcu_booking_dto_1 = require("./dto/create-mcu-booking.dto");
 const query_mcu_dto_1 = require("./dto/query-mcu.dto");
 const mcu_service_1 = require("./mcu.service");
 let McuController = class McuController {
@@ -23,6 +24,9 @@ let McuController = class McuController {
     }
     findAll(query) {
         return this.service.findAllPackages(query);
+    }
+    createBooking(dto) {
+        return this.service.createBooking(dto);
     }
     findOne(slug) {
         return this.service.findPackageBySlug(slug);
@@ -36,6 +40,13 @@ __decorate([
     __metadata("design:paramtypes", [query_mcu_dto_1.QueryMcuDto]),
     __metadata("design:returntype", void 0)
 ], McuController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Post)('bookings'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_mcu_booking_dto_1.CreateMcuBookingDto]),
+    __metadata("design:returntype", void 0)
+], McuController.prototype, "createBooking", null);
 __decorate([
     (0, common_1.Get)(':slug'),
     __param(0, (0, common_1.Param)('slug')),
