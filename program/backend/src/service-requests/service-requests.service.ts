@@ -15,5 +15,7 @@ export class ServiceRequestsService {
     return this.repo.save(this.repo.create(dto));
   }
 
-  // findAll ditambahkan di commit berikutnya (A39)
+  findAll() {
+    return this.repo.find({ order: { createdAt: 'DESC' } });
+  }
 }
