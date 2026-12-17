@@ -12,9 +12,7 @@ export class ArticlesService {
   ) {}
 
   findAll(query: QueryArticleDto) {
-    const qb = this.articleRepo
-      .createQueryBuilder('a')
-      .where('a.isPublished = true');
+    const qb = this.articleRepo.createQueryBuilder('a');
 
     if (query.category) {
       qb.andWhere('LOWER(a.category) = LOWER(:cat)', { cat: query.category });
@@ -22,7 +20,7 @@ export class ArticlesService {
 
     if (query.search) {
       qb.andWhere(
-        '(a.title ILIKE :s OR a.summary ILIKE :s OR a.content ILIKE :s)',
+        '(a.title ILIKE :s OR a.excerpt ILIKE :s OR a.content ILIKE :s)',
         { s: `%${query.search}%` },
       );
     }
@@ -31,10 +29,7 @@ export class ArticlesService {
   }
 
   async findBySlug(slug: string) {
-    const article = await this.articleRepo.findOneBy({
-      slug,
-      isPublished: true,
-    });
+    const article = await this.articleRepo.findOneBy({ slug });
     if (!article) {
       throw new NotFoundException('Artikel tidak ditemukan');
     }
