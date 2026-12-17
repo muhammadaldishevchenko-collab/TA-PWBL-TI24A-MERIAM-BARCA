@@ -8,7 +8,8 @@ import { DoctorsModule } from './doctors/doctors.module';
 import { SpecialtiesModule } from './specialties/specialties.module';
 import { SchedulesModule } from './schedules/schedules.module';
 import { McuModule } from './mcu/mcu.module';
-
+import { ArticlesModule } from './articles/articles.module';
+  
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
