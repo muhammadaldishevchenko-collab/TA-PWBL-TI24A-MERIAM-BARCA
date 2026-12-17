@@ -23,5 +23,13 @@ export class DoctorsService {
     return qb.orderBy('d.name', 'ASC').addOrderBy('sc.dayOfWeek', 'ASC').getMany();
   }
 
-  // method detail ditambahkan DI BAWAH sini
+    async findOne(id: number) {
+    const doctor = await this.repo.findOne({
+      where: { id, isActive: true },
+      relations: { specialty: true, schedules: true },
+      order: { schedules: { dayOfWeek: 'ASC' } },
+    });
+    if (!doctor) throw new NotFoundException('Dokter tidak ditemukan');
+    return doctor;
+  }
 }

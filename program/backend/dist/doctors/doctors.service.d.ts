@@ -5,4 +5,5 @@ export declare class DoctorsService {
     private repo;
     constructor(repo: Repository<Doctor>);
     findAll(q: QueryDoctorDto): Promise<Doctor[]>;
+    findOne(id: number): Promise<Doctor>;
 }

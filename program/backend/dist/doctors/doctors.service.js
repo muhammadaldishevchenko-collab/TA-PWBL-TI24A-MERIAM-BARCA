@@ -37,6 +37,16 @@ let DoctorsService = class DoctorsService {
         }
         return qb.orderBy('d.name', 'ASC').addOrderBy('sc.dayOfWeek', 'ASC').getMany();
     }
+    async findOne(id) {
+        const doctor = await this.repo.findOne({
+            where: { id, isActive: true },
+            relations: { specialty: true, schedules: true },
+            order: { schedules: { dayOfWeek: 'ASC' } },
+        });
+        if (!doctor)
+            throw new common_1.NotFoundException('Dokter tidak ditemukan');
+        return doctor;
+    }
 };
 exports.DoctorsService = DoctorsService;
 exports.DoctorsService = DoctorsService = __decorate([
