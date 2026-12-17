@@ -38,7 +38,6 @@ useEffect(() => {
                 next();
             }
         }}
-
       
     >
       {SLIDES.map((s, i) => (
@@ -62,6 +61,7 @@ useEffect(() => {
              )}
           </div>
         </div>
+
       ))}
       <button onClick={prev} aria-label="Slide sebelumnya" className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 px-3 py-1 text-2xl text-primary shadow hover:bg-white">‹</button>
 <button onClick={next} aria-label="Slide berikutnya" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 px-3 py-1 text-2xl text-primary shadow hover:bg-white">›</button>
@@ -78,6 +78,7 @@ useEffect(() => {
 
 <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2" role="tablist" aria-label="Pilih slide">
   {SLIDES.map((s, i) => (
+
     
     <button
       key={s.id}
@@ -88,6 +89,10 @@ useEffect(() => {
       className={`h-2.5 rounded-full transition-all ${i === index ? 'w-8 bg-white' : 'w-2.5 bg-white/50'}`}
     />
   ))}
+</div>
+
+<div className="sr-only" aria-live="polite" aria-atomic="true">
+  Slide {index + 1} dari {total}: {SLIDES[index]?.title}
 </div>
     </section>
     
