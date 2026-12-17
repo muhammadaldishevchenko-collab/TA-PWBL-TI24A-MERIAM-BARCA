@@ -6,6 +6,7 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
+    "seed": "ts-node src/database/seed.ts",
     "seed:mcu": "ts-node src/database/seed-mcu.ts",
     "build": "nest build",
     "deploy": "nest deploy",
