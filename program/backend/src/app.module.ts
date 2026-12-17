@@ -9,6 +9,7 @@ import { SpecialtiesModule } from './specialties/specialties.module';
 import { SchedulesModule } from './schedules/schedules.module';
 import { McuModule } from './mcu/mcu.module';
 import { ArticlesModule } from './articles/articles.module';
+import { ServiceRequestsModule } from './service-requests/service-requests.module';
 
 @Module({
   imports: [
@@ -33,6 +34,7 @@ import { ArticlesModule } from './articles/articles.module';
     SchedulesModule,
     McuModule,
     ArticlesModule,
+    ServiceRequestsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
