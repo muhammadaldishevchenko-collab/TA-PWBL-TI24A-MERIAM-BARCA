@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import { useCallback, useEffect, useState } from 'react';
 import { SLIDES } from '@/lib/constants';
+import Link from 'next/link';
 
 export default function HeroSlider() {
   const [index, setIndex] = useState(0); // slide ke berapa yang sedang tampil
@@ -51,7 +52,14 @@ useEffect(() => {
           <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-center px-6 sm:px-10">
             <h2 className="max-w-xl text-2xl font-bold text-white sm:text-4xl lg:text-5xl">{s.title}</h2>
             <p className="mt-3 max-w-lg text-sm text-white/90 sm:text-lg">{s.text}</p>
-            {/* tombol CTA (F47) */}
+            {s.cta && (
+          <Link
+           href={s.cta.href}
+            className="mt-5 inline-flex w-fit items-center rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-primary shadow transition hover:bg-white/90 sm:text-base"
+  >
+             {s.cta.label}
+            </Link>
+             )}
           </div>
         </div>
       ))}
