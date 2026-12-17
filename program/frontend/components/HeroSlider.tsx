@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SLIDES } from '@/lib/constants';
 import Link from 'next/link';
 
@@ -11,6 +11,8 @@ export default function HeroSlider() {
   const prev = useCallback(() => setIndex((i) => (i - 1 + total) % total), [total]);
   const [hovered, setHovered] = useState(false);
   const [paused, setPaused] = useState(false);
+  
+  const touchStartX = useRef<number | null>(null);
 
 useEffect(() => {
   if (hovered || paused) return;
@@ -38,6 +40,22 @@ useEffect(() => {
                 next();
             }
         }}
+        onTouchStart={(e) => {
+  touchStartX.current = e.touches[0]?.clientX ?? null;
+}}
+onTouchEnd={(e) => {
+  if (touchStartX.current === null) return;
+  const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+  const diffX = endX - touchStartX.current;
+  touchStartX.current = null;
+
+  if (Math.abs(diffX) < 50) return;
+  if (diffX < 0) {
+    next();
+  } else {
+    prev();
+  }
+}}
       
     >
       {SLIDES.map((s, i) => (
