@@ -1,0 +1,16 @@
+@baseUrl = http://localhost:4000/api
+
+### 1. Daftar semua artikel
+GET {{baseUrl}}/articles
+
+### 2. Cari artikel berdasarkan kata kunci
+GET {{baseUrl}}/articles?search=jantung
+
+### 3. Filter artikel berdasarkan kategori (sesuaikan dengan kategori di DB)
+GET {{baseUrl}}/articles?category=Kesehatan
+
+### 4. Detail artikel berdasarkan slug (sesuaikan dengan slug yang ada di DB)
+GET {{baseUrl}}/articles/tips-hidup-sehat
+
+### 5. Detail artikel dengan slug tidak ditemukan (ekspektasi 404 Not Found)
+GET {{baseUrl}}/articles/slug-artikel-tidak-ada
