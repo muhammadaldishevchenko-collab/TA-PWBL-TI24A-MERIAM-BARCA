@@ -1,4 +1,19 @@
-export default function Home() {
-  return <h1 className="p-10 text-2xl">RS Husada</h1>;
-  <button className="bg-primary text-white p-2">tes</button>
+import HeroSlider from '@/components/HeroSlider';
+import QuickAccess from '@/components/home/QuickAccess';
+import FeaturedDoctors from '@/components/home/FeaturedDoctors';
+import McuSection from '@/components/home/McuSection';
+import ArticlesSection from '@/components/home/ArticlesSection';
+import InsuranceBanner from '@/components/home/InsuranceBanner';
+
+export default function HomePage() {
+  return (
+    <>
+      <HeroSlider />
+      <QuickAccess />
+      <FeaturedDoctors />
+      <McuSection />
+      <ArticlesSection />
+      <InsuranceBanner />
+    </>
+  );
 }
