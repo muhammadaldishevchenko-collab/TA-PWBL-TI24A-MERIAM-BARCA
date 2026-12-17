@@ -1,0 +1,26 @@
+@base = http://localhost:4000/api
+
+### Kirim permintaan (harus 201)
+POST {{base}}/service-requests
+Content-Type: application/json
+
+{
+  "type": "home_care",
+  "patientName": "Siti",
+  "phone": "081298765432",
+  "message": "Mohon info layanan perawatan luka di rumah."
+}
+
+### Jenis salah (harus 400)
+POST {{base}}/service-requests
+Content-Type: application/json
+
+{
+  "type": "ngawur",
+  "patientName": "Siti",
+  "phone": "081298765432",
+  "message": "tes"
+}
+
+### Daftar semua permintaan (GET)
+GET {{base}}/service-requests
