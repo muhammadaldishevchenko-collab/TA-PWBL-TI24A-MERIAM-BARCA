@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { QueryMcuDto } from './dto/query-mcu.dto';
 import { McuService } from './mcu.service';
 
@@ -9,5 +9,10 @@ export class McuController {
   @Get()
   findAll(@Query() query: QueryMcuDto) {
     return this.service.findAllPackages(query);
+  }
+
+  @Get(':slug')
+  findOne(@Param('slug') slug: string) {
+    return this.service.findPackageBySlug(slug);
   }
 }

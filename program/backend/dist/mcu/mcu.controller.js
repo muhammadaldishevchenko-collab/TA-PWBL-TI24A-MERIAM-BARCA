@@ -24,6 +24,9 @@ let McuController = class McuController {
     findAll(query) {
         return this.service.findAllPackages(query);
     }
+    findOne(slug) {
+        return this.service.findPackageBySlug(slug);
+    }
 };
 exports.McuController = McuController;
 __decorate([
@@ -33,6 +36,13 @@ __decorate([
     __metadata("design:paramtypes", [query_mcu_dto_1.QueryMcuDto]),
     __metadata("design:returntype", void 0)
 ], McuController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)(':slug'),
+    __param(0, (0, common_1.Param)('slug')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], McuController.prototype, "findOne", null);
 exports.McuController = McuController = __decorate([
     (0, common_1.Controller)('mcu'),
     __metadata("design:paramtypes", [mcu_service_1.McuService])
