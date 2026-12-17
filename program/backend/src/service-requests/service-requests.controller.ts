@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post } from '@nestjs/common';
 import { CreateServiceRequestDto } from './dto/create-service-request.dto';
 import { ServiceRequestsService } from './service-requests.service';
 
@@ -11,5 +11,8 @@ export class ServiceRequestsController {
     return this.service.create(dto);
   }
 
-  // endpoint GET ditambahkan di commit berikutnya (A41)
+  @Get()
+  findAll() {
+    return this.service.findAll();
+  }
 }
