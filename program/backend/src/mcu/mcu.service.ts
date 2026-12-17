@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -43,6 +44,12 @@ export class McuService {
   async createBooking(dto: CreateMcuBookingDto) {
     const pkg = await this.pkgRepo.findOneBy({ id: dto.mcuPackageId, isActive: true });
     if (!pkg) throw new NotFoundException('Paket MCU tidak ditemukan');
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (new Date(dto.plannedDate) < today) {
+      throw new BadRequestException('Tanggal rencana pemeriksaan tidak boleh di masa lalu');
+    }
 
     for (let i = 0; i < 5; i++) {
       try {

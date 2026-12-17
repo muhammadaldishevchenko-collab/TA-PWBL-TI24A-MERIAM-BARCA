@@ -52,6 +52,11 @@ let McuService = class McuService {
         const pkg = await this.pkgRepo.findOneBy({ id: dto.mcuPackageId, isActive: true });
         if (!pkg)
             throw new common_1.NotFoundException('Paket MCU tidak ditemukan');
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (new Date(dto.plannedDate) < today) {
+            throw new common_1.BadRequestException('Tanggal rencana pemeriksaan tidak boleh di masa lalu');
+        }
         for (let i = 0; i < 5; i++) {
             try {
                 const booking = this.bookingRepo.create({
