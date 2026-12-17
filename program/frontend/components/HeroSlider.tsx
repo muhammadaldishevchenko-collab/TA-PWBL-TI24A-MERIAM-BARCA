@@ -9,12 +9,13 @@ export default function HeroSlider() {
   const next = useCallback(() => setIndex((i) => (i + 1) % total), [total]);
   const prev = useCallback(() => setIndex((i) => (i - 1 + total) % total), [total]);
   const [hovered, setHovered] = useState(false);
+  const [paused, setPaused] = useState(false);
 
 useEffect(() => {
-  if (hovered) return;
+  if (hovered || paused) return;
   const timer = setInterval(next, 5000);
   return () => clearInterval(timer);
-}, [hovered, next]);
+}, [hovered, paused, next]);
 
   return (
     <section
@@ -23,6 +24,10 @@ useEffect(() => {
       aria-label="Sorotan layanan RS Husada"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+
+      
     >
       {SLIDES.map((s, i) => (
         <div
@@ -41,8 +46,20 @@ useEffect(() => {
       ))}
       <button onClick={prev} aria-label="Slide sebelumnya" className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 px-3 py-1 text-2xl text-primary shadow hover:bg-white">‹</button>
 <button onClick={next} aria-label="Slide berikutnya" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 px-3 py-1 text-2xl text-primary shadow hover:bg-white">›</button>
+
+<button
+  type="button"
+  onClick={() => setPaused((p) => !p)}
+  aria-label={paused ? 'Putar otomatis slide' : 'Jeda otomatis slide'}
+  aria-pressed={paused}
+  className="absolute right-3 top-3 rounded-full bg-black/50 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm hover:bg-black/70"
+>
+  {paused ? 'Putar' : 'Jeda'}
+</button>
+
 <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-2" role="tablist" aria-label="Pilih slide">
   {SLIDES.map((s, i) => (
+    
     <button
       key={s.id}
       role="tab"
@@ -54,5 +71,6 @@ useEffect(() => {
   ))}
 </div>
     </section>
+    
   );
 }
