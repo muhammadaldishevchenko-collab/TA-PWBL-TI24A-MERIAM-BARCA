@@ -8,6 +8,7 @@
   "scripts": {
     "seed": "ts-node src/database/seed.ts",
     "seed:mcu": "ts-node src/database/seed-mcu.ts",
+    "seed:articles": "ts-node src/database/seed-articles.ts",
     "build": "nest build",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
