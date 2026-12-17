@@ -13,6 +13,10 @@ const typeorm_1 = require("@nestjs/typeorm");
 const app_controller_1 = require("./app.controller");
 const app_service_1 = require("./app.service");
 const typeorm_naming_strategies_1 = require("typeorm-naming-strategies");
+const doctors_module_1 = require("./doctors/doctors.module");
+const specialties_module_1 = require("./specialties/specialties.module");
+const schedules_module_1 = require("./schedules/schedules.module");
+const mcu_module_1 = require("./mcu/mcu.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -34,6 +38,10 @@ exports.AppModule = AppModule = __decorate([
                     synchronize: true,
                 }),
             }),
+            doctors_module_1.DoctorsModule,
+            specialties_module_1.SpecialtiesModule,
+            schedules_module_1.SchedulesModule,
+            mcu_module_1.McuModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],
