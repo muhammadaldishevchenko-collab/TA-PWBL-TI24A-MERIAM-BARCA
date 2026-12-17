@@ -6,7 +6,8 @@ import { AppService } from './app.service';
 import { SnakeNamingStrategy } from 'typeorm-naming-strategies';
 import { DoctorsModule } from './doctors/doctors.module';
 import { SpecialtiesModule } from './specialties/specialties.module';  
- 
+import { SchedulesModule } from './schedules/schedules.module';
+
 @Module({
   imports: [
      ConfigModule.forRoot({ isGlobal: true }),
