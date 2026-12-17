@@ -1,13 +1,18 @@
 'use client';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { SLIDES } from '@/lib/constants';
 
 export default function HeroSlider() {
   const [index, setIndex] = useState(0); // slide ke berapa yang sedang tampil
   const total = SLIDES.length;
-  const next = () => setIndex((i) => (i + 1) % total);
-  const prev = () => setIndex((i) => (i - 1 + total) % total);
+  const next = useCallback(() => setIndex((i) => (i + 1) % total), [total]);
+  const prev = useCallback(() => setIndex((i) => (i - 1 + total) % total), [total]);
+
+useEffect(() => {
+  const timer = setInterval(next, 5000);
+  return () => clearInterval(timer); // bersihkan timer agar tidak menumpuk
+}, [next]);
 
   return (
     <section
