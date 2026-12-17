@@ -7,16 +7,9 @@ async function run() {
   const repo = AppDataSource.getRepository(McuPackage);
   for (const p of mcuPackages) {
     const exists = await repo.findOneBy({ slug: p.slug });
-    if (!exists) {
-      const entity = repo.create(p);
-      await repo.save(entity);
-    }
+    if (!exists) await repo.save(repo.create(p));
   }
   console.log('Seed paket MCU selesai');
   await AppDataSource.destroy();
 }
-
-run().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+run().catch((e) => { console.error(e); process.exit(1); });

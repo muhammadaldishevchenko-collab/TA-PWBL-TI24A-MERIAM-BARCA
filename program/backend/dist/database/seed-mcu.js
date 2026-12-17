@@ -8,16 +8,11 @@ async function run() {
     const repo = data_source_1.AppDataSource.getRepository(mcu_package_entity_1.McuPackage);
     for (const p of mcu_data_1.mcuPackages) {
         const exists = await repo.findOneBy({ slug: p.slug });
-        if (!exists) {
-            const entity = repo.create(p);
-            await repo.save(entity);
-        }
+        if (!exists)
+            await repo.save(repo.create(p));
     }
     console.log('Seed paket MCU selesai');
     await data_source_1.AppDataSource.destroy();
 }
-run().catch((e) => {
-    console.error(e);
-    process.exit(1);
-});
+run().catch((e) => { console.error(e); process.exit(1); });
 //# sourceMappingURL=seed-mcu.js.map
