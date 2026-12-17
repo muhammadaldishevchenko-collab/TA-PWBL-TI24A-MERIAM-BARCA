@@ -1,4 +1,8 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Relation } from 'typeorm';
+import {
+  Column, Entity, JoinColumn, ManyToOne,
+  PrimaryGeneratedColumn, type Relation,
+} from 'typeorm';
+
 import { Doctor } from '../../doctors/entities/doctor.entity';
 
 @Entity('schedules')

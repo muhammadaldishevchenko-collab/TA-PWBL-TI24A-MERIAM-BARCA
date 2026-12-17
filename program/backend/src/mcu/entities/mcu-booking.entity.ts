@@ -1,7 +1,5 @@
-import {
-  Column, CreateDateColumn, Entity, JoinColumn, ManyToOne,
-  PrimaryGeneratedColumn, Relation, UpdateDateColumn,
-} from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, type Relation } from 'typeorm';
+import { CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
 import { BookingStatus } from '../../common/enums';
 import { McuPackage } from './mcu-package.entity';
 
