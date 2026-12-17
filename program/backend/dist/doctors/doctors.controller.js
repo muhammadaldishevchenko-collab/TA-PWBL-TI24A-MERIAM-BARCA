@@ -15,24 +15,23 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.DoctorsController = void 0;
 const common_1 = require("@nestjs/common");
 const doctors_service_1 = require("./doctors.service");
-const query_doctor_dto_1 = require("./dto/query-doctor.dto");
 let DoctorsController = class DoctorsController {
     service;
     constructor(service) {
         this.service = service;
     }
-    findAll(query) {
-        return this.service.findAll(query);
+    findOne(id) {
+        return this.service.findOne(id);
     }
 };
 exports.DoctorsController = DoctorsController;
 __decorate([
-    (0, common_1.Get)(),
-    __param(0, (0, common_1.Query)()),
+    (0, common_1.Get)(':id'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [query_doctor_dto_1.QueryDoctorDto]),
+    __metadata("design:paramtypes", [Number]),
     __metadata("design:returntype", void 0)
-], DoctorsController.prototype, "findAll", null);
+], DoctorsController.prototype, "findOne", null);
 exports.DoctorsController = DoctorsController = __decorate([
     (0, common_1.Controller)('doctors'),
     __metadata("design:paramtypes", [doctors_service_1.DoctorsService])
