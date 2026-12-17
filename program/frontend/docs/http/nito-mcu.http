@@ -1,0 +1,52 @@
+@baseUrl = http://localhost:4000/api
+@bookingCode = MCU-20261218-XXXX
+
+### 1. Daftar semua paket MCU aktif
+GET {{baseUrl}}/mcu
+
+### 2. Cari paket MCU berdasarkan kata kunci
+GET {{baseUrl}}/mcu?search=Jantung
+
+### 3. Detail paket MCU berdasarkan slug (sesuaikan dengan slug di DB)
+GET {{baseUrl}}/mcu/mcu-dasar
+
+### 4. Buat booking MCU baru (kasus sukses - gunakan tanggal masa depan)
+POST {{baseUrl}}/mcu/bookings
+Content-Type: application/json
+
+{
+  "mcuPackageId": 1,
+  "plannedDate": "2026-12-25",
+  "patientName": "Budi Santoso",
+  "patientPhone": "081234567890",
+  "patientEmail": "budi@example.com",
+  "notes": "Puasa 8-10 jam sebelum cek darah"
+}
+
+### 5. Gagal buat booking MCU - tanggal di masa lalu (ekspektasi 400 Bad Request)
+POST {{baseUrl}}/mcu/bookings
+Content-Type: application/json
+
+{
+  "mcuPackageId": 1,
+  "plannedDate": "2020-01-01",
+  "patientName": "Budi Santoso",
+  "patientPhone": "081234567890"
+}
+
+### 6. Gagal buat booking MCU - paket tidak ditemukan (ekspektasi 404 Not Found)
+POST {{baseUrl}}/mcu/bookings
+Content-Type: application/json
+
+{
+  "mcuPackageId": 999999,
+  "plannedDate": "2026-12-25",
+  "patientName": "Budi Santoso",
+  "patientPhone": "081234567890"
+}
+
+### 7. Cek detail booking MCU berdasarkan kode booking
+GET {{baseUrl}}/mcu/bookings/{{bookingCode}}
+
+### 8. Cek kode booking yang tidak ada (ekspektasi 404 Not Found)
+GET {{baseUrl}}/mcu/bookings/MCU-TIDAK-ADA
