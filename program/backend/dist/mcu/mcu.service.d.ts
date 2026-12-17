@@ -8,4 +8,5 @@ export declare class McuService {
     constructor(pkgRepo: Repository<McuPackage>, bookingRepo: Repository<McuBooking>);
     findAllPackages(q: QueryMcuDto): Promise<McuPackage[]>;
     findPackageBySlug(slug: string): Promise<McuPackage>;
+    findBookingByCode(code: string): Promise<McuBooking>;
 }

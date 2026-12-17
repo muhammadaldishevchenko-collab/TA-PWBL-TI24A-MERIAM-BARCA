@@ -23,4 +23,13 @@ export class McuService {
     if (!pkg) throw new NotFoundException('Paket MCU tidak ditemukan');
     return pkg;
   }
+
+  async findBookingByCode(code: string) {
+    const booking = await this.bookingRepo.findOne({
+      where: { bookingCode: code.toUpperCase() },
+      relations: { mcuPackage: true },
+    });
+    if (!booking) throw new NotFoundException('Kode booking MCU tidak ditemukan');
+    return booking;
+  }
 }

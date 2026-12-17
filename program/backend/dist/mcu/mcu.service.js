@@ -37,6 +37,15 @@ let McuService = class McuService {
             throw new common_1.NotFoundException('Paket MCU tidak ditemukan');
         return pkg;
     }
+    async findBookingByCode(code) {
+        const booking = await this.bookingRepo.findOne({
+            where: { bookingCode: code.toUpperCase() },
+            relations: { mcuPackage: true },
+        });
+        if (!booking)
+            throw new common_1.NotFoundException('Kode booking MCU tidak ditemukan');
+        return booking;
+    }
 };
 exports.McuService = McuService;
 exports.McuService = McuService = __decorate([
