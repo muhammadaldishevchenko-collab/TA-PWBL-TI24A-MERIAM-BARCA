@@ -6,6 +6,8 @@ import { SLIDES } from '@/lib/constants';
 export default function HeroSlider() {
   const [index, setIndex] = useState(0); // slide ke berapa yang sedang tampil
   const total = SLIDES.length;
+  const next = () => setIndex((i) => (i + 1) % total);
+  const prev = () => setIndex((i) => (i - 1 + total) % total);
 
   return (
     <section
