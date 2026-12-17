@@ -1,6 +1,13 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { BookingStatus } from '../common/enums';
+import { generateBookingCode } from '../common/utils/booking-code';
+import { CreateMcuBookingDto } from './dto/create-mcu-booking.dto';
 import { QueryMcuDto } from './dto/query-mcu.dto';
 import { McuBooking } from './entities/mcu-booking.entity';
 import { McuPackage } from './entities/mcu-package.entity';
@@ -31,5 +38,25 @@ export class McuService {
     });
     if (!booking) throw new NotFoundException('Kode booking MCU tidak ditemukan');
     return booking;
+  }
+
+  async createBooking(dto: CreateMcuBookingDto) {
+    const pkg = await this.pkgRepo.findOneBy({ id: dto.mcuPackageId, isActive: true });
+    if (!pkg) throw new NotFoundException('Paket MCU tidak ditemukan');
+
+    for (let i = 0; i < 5; i++) {
+      try {
+        const booking = this.bookingRepo.create({
+          ...dto,
+          bookingCode: generateBookingCode('MCU'),
+          status: BookingStatus.PENDING,
+        });
+        const saved = await this.bookingRepo.save(booking);
+        return this.findBookingByCode(saved.bookingCode);
+      } catch (e: any) {
+        if (e?.code !== '23505') throw e;
+      }
+    }
+    throw new InternalServerErrorException('Gagal membuat kode booking, silakan coba lagi');
   }
 }

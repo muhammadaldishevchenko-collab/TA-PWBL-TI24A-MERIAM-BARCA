@@ -16,6 +16,8 @@ exports.McuService = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
+const enums_1 = require("../common/enums");
+const booking_code_1 = require("../common/utils/booking-code");
 const mcu_booking_entity_1 = require("./entities/mcu-booking.entity");
 const mcu_package_entity_1 = require("./entities/mcu-package.entity");
 let McuService = class McuService {
@@ -45,6 +47,27 @@ let McuService = class McuService {
         if (!booking)
             throw new common_1.NotFoundException('Kode booking MCU tidak ditemukan');
         return booking;
+    }
+    async createBooking(dto) {
+        const pkg = await this.pkgRepo.findOneBy({ id: dto.mcuPackageId, isActive: true });
+        if (!pkg)
+            throw new common_1.NotFoundException('Paket MCU tidak ditemukan');
+        for (let i = 0; i < 5; i++) {
+            try {
+                const booking = this.bookingRepo.create({
+                    ...dto,
+                    bookingCode: (0, booking_code_1.generateBookingCode)('MCU'),
+                    status: enums_1.BookingStatus.PENDING,
+                });
+                const saved = await this.bookingRepo.save(booking);
+                return this.findBookingByCode(saved.bookingCode);
+            }
+            catch (e) {
+                if (e?.code !== '23505')
+                    throw e;
+            }
+        }
+        throw new common_1.InternalServerErrorException('Gagal membuat kode booking, silakan coba lagi');
     }
 };
 exports.McuService = McuService;
