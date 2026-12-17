@@ -1,0 +1,34 @@
+'use client';
+import Image from 'next/image';
+import { useState } from 'react';
+import { SLIDES } from '@/lib/constants';
+
+export default function HeroSlider() {
+  const [index, setIndex] = useState(0); // slide ke berapa yang sedang tampil
+  const total = SLIDES.length;
+
+  return (
+    <section
+      className="relative h-[320px] w-full overflow-hidden bg-primary sm:h-[420px] lg:h-[520px]"
+      aria-roledescription="carousel"
+      aria-label="Sorotan layanan RS Husada"
+    >
+      {SLIDES.map((s, i) => (
+        <div
+          key={s.id}
+          className={`absolute inset-0 transition-opacity duration-700 ${i === index ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+          aria-hidden={i !== index}
+        >
+          <Image src={s.image} alt="" fill priority={i === 0} sizes="100vw" className="object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-transparent" />
+          <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-center px-6 sm:px-10">
+            <h2 className="max-w-xl text-2xl font-bold text-white sm:text-4xl lg:text-5xl">{s.title}</h2>
+            <p className="mt-3 max-w-lg text-sm text-white/90 sm:text-lg">{s.text}</p>
+            {/* tombol CTA (F47) */}
+          </div>
+        </div>
+      ))}
+      {/* tombol, dots, dll ditambahkan di commit berikutnya */}
+    </section>
+  );
+}
