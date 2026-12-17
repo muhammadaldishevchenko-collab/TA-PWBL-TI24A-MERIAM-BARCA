@@ -30,3 +30,10 @@ export const INSURANCES = [
   'Cigna',
   'Inhealth',
 ];
+
+export const SLIDES = [
+  { id: 1, image: '/slides/slide-1.svg', title: 'Pelayanan Kesehatan Terpercaya', text: 'Dokter berpengalaman dan fasilitas lengkap untuk keluarga Anda.', cta: { label: 'Booking Dokter', href: '/booking' } },
+  { id: 2, image: '/slides/slide-2.svg', title: 'Paket Medical Check Up', text: 'Deteksi dini penyakit dengan paket pemeriksaan lengkap dan terjangkau.', cta: { label: 'Lihat Paket MCU', href: '/mcu' } },
+  { id: 3, image: '/slides/slide-3.svg', title: 'IGD & Layanan 24 Jam', text: 'Tim medis siaga setiap saat untuk kondisi darurat Anda.', cta: { label: 'Layanan 24 Jam', href: '/layanan' } },
+  { id: 4, image: '/slides/slide-4.svg', title: 'Fasilitas Penunjang Modern', text: 'Laboratorium, radiologi, dan farmasi dalam satu gedung.', cta: { label: 'Lihat Fasilitas', href: '/layanan' } },
+];
