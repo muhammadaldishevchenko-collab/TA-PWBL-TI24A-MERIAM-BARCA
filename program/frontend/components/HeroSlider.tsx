@@ -11,8 +11,19 @@ export default function HeroSlider() {
   const prev = useCallback(() => setIndex((i) => (i - 1 + total) % total), [total]);
   const [hovered, setHovered] = useState(false);
   const [paused, setPaused] = useState(false);
-  
   const touchStartX = useRef<number | null>(null);
+
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+  typeof window !== 'undefined'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    : false
+);
+
+useEffect(() => {
+  if (hovered || paused || prefersReducedMotion) return;
+  const timer = setInterval(next, 5000);
+  return () => clearInterval(timer);
+}, [hovered, paused, prefersReducedMotion, next]);
 
 useEffect(() => {
   if (hovered || paused) return;
@@ -59,9 +70,10 @@ onTouchEnd={(e) => {
       
     >
       {SLIDES.map((s, i) => (
+        
         <div
           key={s.id}
-          className={`absolute inset-0 transition-opacity duration-700 ${i === index ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
+          className={`absolute inset-0 ${prefersReducedMotion ? 'transition-none' : 'transition-opacity duration-700'} ${i === index ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
           aria-hidden={i !== index}
         >
           <Image src={s.image} alt="" fill priority={i === 0} sizes="100vw" className="object-cover" />
