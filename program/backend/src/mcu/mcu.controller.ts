@@ -17,6 +17,11 @@ export class McuController {
     return this.service.createBooking(dto);
   }
 
+  @Get('bookings/:code')
+  findBooking(@Param('code') code: string) {
+    return this.service.findBookingByCode(code);
+  }
+
   @Get(':slug')
   findOne(@Param('slug') slug: string) {
     return this.service.findPackageBySlug(slug);

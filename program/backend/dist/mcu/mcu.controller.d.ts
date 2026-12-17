@@ -6,5 +6,6 @@ export declare class McuController {
     constructor(service: McuService);
     findAll(query: QueryMcuDto): Promise<import("./entities/mcu-package.entity").McuPackage[]>;
     createBooking(dto: CreateMcuBookingDto): Promise<import("./entities/mcu-booking.entity").McuBooking>;
+    findBooking(code: string): Promise<import("./entities/mcu-booking.entity").McuBooking>;
     findOne(slug: string): Promise<import("./entities/mcu-package.entity").McuPackage>;
 }

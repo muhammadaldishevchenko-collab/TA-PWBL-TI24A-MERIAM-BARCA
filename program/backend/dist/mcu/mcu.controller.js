@@ -28,6 +28,9 @@ let McuController = class McuController {
     createBooking(dto) {
         return this.service.createBooking(dto);
     }
+    findBooking(code) {
+        return this.service.findBookingByCode(code);
+    }
     findOne(slug) {
         return this.service.findPackageBySlug(slug);
     }
@@ -47,6 +50,13 @@ __decorate([
     __metadata("design:paramtypes", [create_mcu_booking_dto_1.CreateMcuBookingDto]),
     __metadata("design:returntype", void 0)
 ], McuController.prototype, "createBooking", null);
+__decorate([
+    (0, common_1.Get)('bookings/:code'),
+    __param(0, (0, common_1.Param)('code')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], McuController.prototype, "findBooking", null);
 __decorate([
     (0, common_1.Get)(':slug'),
     __param(0, (0, common_1.Param)('slug')),
