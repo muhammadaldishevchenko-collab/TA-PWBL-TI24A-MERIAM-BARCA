@@ -17,6 +17,8 @@ const doctors_module_1 = require("./doctors/doctors.module");
 const specialties_module_1 = require("./specialties/specialties.module");
 const schedules_module_1 = require("./schedules/schedules.module");
 const mcu_module_1 = require("./mcu/mcu.module");
+const articles_module_1 = require("./articles/articles.module");
+const service_requests_module_1 = require("./service-requests/service-requests.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
@@ -42,6 +44,8 @@ exports.AppModule = AppModule = __decorate([
             specialties_module_1.SpecialtiesModule,
             schedules_module_1.SchedulesModule,
             mcu_module_1.McuModule,
+            articles_module_1.ArticlesModule,
+            service_requests_module_1.ServiceRequestsModule,
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],
