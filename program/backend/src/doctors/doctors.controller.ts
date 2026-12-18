@@ -6,7 +6,12 @@ import { QueryDoctorDto } from './dto/query-doctor.dto';
 export class DoctorsController {
   constructor(private readonly service: DoctorsService) {}
 
-    @Get(':id')
+  @Get()
+  findAll(@Query() query: QueryDoctorDto) {
+    return this.service.findAll(query);
+  }
+
+  @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.service.findOne(id);
   }
