@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model admins {
+  id            Int    @id(map: "PK_e3b38270c97a854c48d2e80874e") @default(autoincrement())
+  username      String @unique(map: "UQ_4ba6d0c734d53f8e1b2e24b6c56") @db.VarChar(50)
+  password_hash String @db.VarChar(100)
+}
+
+model appointments {
+  id               Int       @id(map: "PK_4a437a9a27e948726b8bb3e36ad") @default(autoincrement())
+  booking_code     String    @unique(map: "UQ_88bbfcb339f5b9f6ba5597e194f") @db.VarChar(20)
+  schedule_id      Int
+  doctor_id        Int
+  appointment_date DateTime  @db.Date
+  slot_time        DateTime  @db.Time(6)
+  queue_number     Int
+  patient_name     String    @db.VarChar(150)
+  patient_phone    String    @db.VarChar(20)
+  complaint        String?
+  status           String    @default("pending") @db.VarChar(20)
+  created_at       DateTime  @default(now()) @db.Timestamp(6)
+  updated_at       DateTime  @default(now()) @db.Timestamp(6)
+  doctors          doctors   @relation(fields: [doctor_id], references: [id], onUpdate: NoAction, map: "FK_4cf26c3f972d014df5c68d503d2")
+  schedules        schedules @relation(fields: [schedule_id], references: [id], onUpdate: NoAction, map: "FK_f23ae7d198a3695c3a518d9737e")
+}
+
+model articles {
+  id           Int      @id(map: "PK_0a6e2c450d83e0b6052c2793334") @default(autoincrement())
+  title        String   @db.VarChar(200)
+  slug         String   @unique(map: "UQ_1123ff6815c5b8fec0ba9fec370") @db.VarChar(220)
+  category     String   @db.VarChar(80)
+  excerpt      String
+  content      String
+  image_url    String?  @db.VarChar(255)
+  published_at DateTime @default(now()) @db.Timestamp(6)
+}
+
+model doctors {
+  id           Int            @id(map: "PK_8207e7889b50ee3695c2b8154ff") @default(autoincrement())
+  name         String         @db.VarChar(150)
+  photo_url    String?        @db.VarChar(255)
+  bio          String?
+  is_active    Boolean        @default(true)
+  specialty_id Int
+  appointments appointments[]
+  specialties  specialties    @relation(fields: [specialty_id], references: [id], onUpdate: NoAction, map: "FK_67d7cd9e927b1dca13d42511c02")
+  schedules    schedules[]
+}
+
+model mcu_bookings {
+  id             Int          @id(map: "PK_282b7dc1ccb406077e40570b8a2") @default(autoincrement())
+  booking_code   String       @unique(map: "UQ_db61a8a0b61eb51bb242f878e2f") @db.VarChar(20)
+  mcu_package_id Int
+  planned_date   DateTime     @db.Date
+  patient_name   String       @db.VarChar(150)
+  patient_phone  String       @db.VarChar(20)
+  patient_email  String?      @db.VarChar(150)
+  notes          String?
+  status         String       @default("pending") @db.VarChar(20)
+  created_at     DateTime     @default(now()) @db.Timestamp(6)
+  updated_at     DateTime     @default(now()) @db.Timestamp(6)
+  mcu_packages   mcu_packages @relation(fields: [mcu_package_id], references: [id], onUpdate: NoAction, map: "FK_4f120e679c00e853c1143aabcdc")
+}
+
+model mcu_packages {
+  id           Int            @id(map: "PK_adb5ddf1e80408a448dc7cd53dd") @default(autoincrement())
+  name         String         @db.VarChar(150)
+  slug         String         @unique(map: "UQ_a0666cee1ec4792f1ca095a795e") @db.VarChar(160)
+  price        Int
+  description  String
+  items        Json           @default("[]")
+  preparation  String?
+  is_active    Boolean        @default(true)
+  mcu_bookings mcu_bookings[]
+}
+
+model schedules {
+  id           Int            @id(map: "PK_7e33fc2ea755a5765e3564e66dd") @default(autoincrement())
+  doctor_id    Int
+  day_of_week  Int            @db.SmallInt
+  start_time   DateTime       @db.Time(6)
+  end_time     DateTime       @db.Time(6)
+  slot_minutes Int            @default(30)
+  quota        Int            @default(8)
+  appointments appointments[]
+  doctors      doctors        @relation(fields: [doctor_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "FK_b7f3d0151b76508ba896d15e574")
+}
+
+model service_requests {
+  id           Int      @id(map: "PK_ee60bcd826b7e130bfbd97daf66") @default(autoincrement())
+  type         String   @db.VarChar(20)
+  patient_name String   @db.VarChar(150)
+  phone        String   @db.VarChar(20)
+  message      String
+  status       String   @default("new") @db.VarChar(20)
+  created_at   DateTime @default(now()) @db.Timestamp(6)
+}
+
+model specialties {
+  id          Int       @id(map: "PK_ba01cec5aa8ac48778a1d097e98") @default(autoincrement())
+  name        String    @db.VarChar(100)
+  slug        String    @unique(map: "UQ_6678765a8dcfa5597a6cdf71eb0") @db.VarChar(120)
+  description String?
+  doctors     doctors[]
+}

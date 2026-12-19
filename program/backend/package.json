@@ -6,6 +6,8 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
+    "studio": "prisma studio",
+    "studio:refresh": "prisma db pull --force",
     "seed": "ts-node src/database/seed.ts",
     "seed:mcu": "ts-node src/database/seed-mcu.ts",
     "seed:articles": "ts-node src/database/seed-articles.ts",
