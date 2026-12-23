@@ -20,7 +20,9 @@ export default function ArtikelDetailPage() {
               <Badge variant="secondary">{article.category}</Badge>
               {formatDate(article.publishedAt)}
             </div>
-            {/* isi (A39) */}
+            <div className="space-y-4 leading-relaxed text-gray-700">
+              {article.content?.split('\n\n').map((p, i) => <p key={i}>{p}</p>)}
+            </div>
           </>
         )}
         {/* loading/error (A40) */}
