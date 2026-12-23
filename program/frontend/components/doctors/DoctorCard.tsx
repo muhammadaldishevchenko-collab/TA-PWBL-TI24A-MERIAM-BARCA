@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { DAY_NAMES, formatTime } from '@/lib/format';
+import { Button } from '@/components/ui/button';
 import type { Doctor } from '@/lib/types/doctor';
 
 // "dr. Sari Lestari, Sp.PD" -> "SL"
@@ -30,7 +31,9 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
       <span>
         <b>{DAY_NAMES[s.dayOfWeek]}</b> · {formatTime(s.startTime)}–{formatTime(s.endTime)}
       </span>
-      {/* tombol booking (F6) */}
+      <Button asChild size="sm" className="rounded-full">
+  <Link href={`/booking?doctorId=${doctor.id}&scheduleId=${s.id}`}>Booking</Link>
+</Button>
     </li>
   ))}
 </ul>
