@@ -1,11 +1,13 @@
 'use client';
+import { mutate } from 'swr';
+import ErrorState from '@/components/feedback/ErrorState';
 import PageHeader from '@/components/PageHeader';
 import McuCard from '@/components/mcu/McuCard';
 import McuCardSkeleton from '@/components/mcu/McuCardSkeleton';
 import { useMcuPackages } from '@/lib/hooks/use-mcu';
 
 export default function McuPage() {
-  const { packages, isLoading } = useMcuPackages();
+  const { packages, isLoading, error } = useMcuPackages();
 
   return (
     <>
@@ -16,6 +18,7 @@ export default function McuPage() {
             {[1, 2, 3].map((n) => <McuCardSkeleton key={n} />)}
           </div>
         )}
+        {error && <ErrorState message={error.message} onRetry={() => mutate('/mcu')} />}
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {packages?.map((p) => <McuCard key={p.id} pkg={p} />)}
         </div>
