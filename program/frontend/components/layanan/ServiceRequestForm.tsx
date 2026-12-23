@@ -32,6 +32,17 @@ export default function ServiceRequestForm() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
 
+  const validate = () => {
+    const next: Partial<Record<Field, string>> = {
+      type: type ? undefined : 'Jenis layanan wajib dipilih',
+      patientName: required(patientName, 'Nama'),
+      phone: required(phone, 'Nomor HP') ?? validPhone(phone),
+      message: required(message, 'Pesan'),
+    };
+    setErrors(next);
+    return !Object.values(next).some(Boolean);
+  };
+
   return (
     <form className="space-y-5" noValidate>
       <div>
