@@ -2,6 +2,7 @@
 import { Check } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import PageHeader from '@/components/PageHeader';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useMcuPackage } from '@/lib/hook/use-mcu';
 import { formatRupiah } from '@/lib/format';
 
@@ -26,7 +27,12 @@ export default function McuDetailPage() {
             </ul>
           </section>
         )}
-        {/* persiapan (A16) */}
+        {pkg?.preparation && (
+          <Alert className="mt-8">
+            <AlertTitle>Persiapan Sebelum Pemeriksaan</AlertTitle>
+            <AlertDescription>{pkg.preparation}</AlertDescription>
+          </Alert>
+        )}
         {/* loading/error (A17) */}
         {/* tombol (A18) */}
       </div>
