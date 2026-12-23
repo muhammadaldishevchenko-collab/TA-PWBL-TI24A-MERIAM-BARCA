@@ -1,6 +1,7 @@
 'use client';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DAY_NAMES } from '@/lib/format';
 import { useSpecialties } from '@/lib/hook/use-doctors';
 
 export interface DoctorFilterValue { search: string; specialty: string; day: string }
@@ -20,7 +21,13 @@ export default function DoctorFilters({ value, onChange }: { value: DoctorFilter
     {specialties?.map((s) => <SelectItem key={s.id} value={s.slug}>{s.name}</SelectItem>)}
   </SelectContent>
 </Select>
-      {/* hari (F9) */}
+      <Select value={value.day} onValueChange={(v) => set({ day: v })}>
+  <SelectTrigger className="w-full bg-white"><SelectValue placeholder="Semua hari" /></SelectTrigger>
+  <SelectContent>
+    <SelectItem value="all">Semua hari</SelectItem>
+    {DAY_NAMES.map((d, i) => <SelectItem key={d} value={String(i)}>{d}</SelectItem>)}
+  </SelectContent>
+</Select>
       {/* reset (F10) */}
     </div>
   );
