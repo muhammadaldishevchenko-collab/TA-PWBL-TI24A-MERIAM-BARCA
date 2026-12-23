@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { DAY_NAMES, formatTime } from '@/lib/format';
 import type { Doctor } from '@/lib/types/doctor';
 
 // "dr. Sari Lestari, Sp.PD" -> "SL"
@@ -23,7 +24,16 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
       </CardHeader>
       <CardContent className="space-y-3">
         {doctor.bio && <p className="text-sm text-gray-600">{doctor.bio}</p>}
-        {/* jadwal (F5) */}
+        <ul className="space-y-2">
+  {doctor.schedules?.map((s) => (
+    <li key={s.id} className="flex items-center justify-between gap-2 rounded-md bg-surface px-3 py-2 text-sm">
+      <span>
+        <b>{DAY_NAMES[s.dayOfWeek]}</b> · {formatTime(s.startTime)}–{formatTime(s.endTime)}
+      </span>
+      {/* tombol booking (F6) */}
+    </li>
+  ))}
+</ul>
       </CardContent>
     </Card>
   );
