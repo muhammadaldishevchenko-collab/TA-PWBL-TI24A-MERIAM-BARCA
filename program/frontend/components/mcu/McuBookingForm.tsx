@@ -4,7 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { toISODate } from '@/lib/format';
 import type { McuBooking, McuPackage } from '@/lib/types/mcu';
+import { required, validEmail, validPhone } from '@/lib/validators';
 
 const EMPTY = { plannedDate: '', patientName: '', patientPhone: '', patientEmail: '', notes: '' };
 type Field = 'plannedDate' | 'patientName' | 'patientPhone' | 'patientEmail';
@@ -22,6 +24,19 @@ export default function McuBookingForm({ pkg }: { pkg: McuPackage }) {
   const set = (k: keyof typeof EMPTY) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const validate = () => {
+    const next: Partial<Record<Field, string>> = {
+      plannedDate:
+        required(form.plannedDate, 'Tanggal pemeriksaan') ??
+        (form.plannedDate < toISODate(new Date()) ? 'Tanggal tidak boleh di masa lalu' : undefined),
+      patientName: required(form.patientName, 'Nama lengkap'),
+      patientPhone: required(form.patientPhone, 'Nomor HP') ?? validPhone(form.patientPhone),
+      patientEmail: validEmail(form.patientEmail),
+    };
+    setErrors(next);
+    return !Object.values(next).some(Boolean); // true jika tidak ada error
+  };
 
   return (
     <form className="space-y-5" noValidate>
