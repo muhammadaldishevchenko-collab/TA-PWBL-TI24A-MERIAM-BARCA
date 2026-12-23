@@ -1,4 +1,5 @@
 'use client';
+import { Check } from 'lucide-react';
 import { useParams } from 'next/navigation';
 import PageHeader from '@/components/PageHeader';
 import { useMcuPackage } from '@/lib/hook/use-mcu';
@@ -13,7 +14,18 @@ export default function McuDetailPage() {
       <PageHeader title={pkg?.name ?? 'Detail Paket'} subtitle={pkg?.description} />
       <div className="mx-auto max-w-4xl px-4 py-10">
         {pkg && <p className="text-3xl font-bold text-brand">{formatRupiah(pkg.price)}</p>}
-        {/* daftar pemeriksaan (A15) */}
+        {pkg && (
+          <section className="mt-8">
+            <h2 className="mb-3 text-xl font-semibold text-primary">Pemeriksaan yang Didapat</h2>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {pkg.items.map((i) => (
+                <li key={i} className="flex items-start gap-2 text-gray-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand" /> {i}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {/* persiapan (A16) */}
         {/* loading/error (A17) */}
         {/* tombol (A18) */}
