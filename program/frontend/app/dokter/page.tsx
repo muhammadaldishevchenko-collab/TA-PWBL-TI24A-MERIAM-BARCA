@@ -6,6 +6,7 @@ import DoctorFilters, { EMPTY_FILTER } from '@/components/doctors/DoctorFilters'
 import { useDebounce } from '@/lib/hook/use-debounce';
 import DoctorCardSkeleton from '@/components/doctors/DoctorCardSkeleton';
 import ErrorState from '@/components/feedback/ErrorState';
+import EmptyState from '@/components/feedback/EmptyState';
 import { useDoctors } from '@/lib/hook/use-doctors';
 
 export default function DokterPage() {
@@ -31,6 +32,9 @@ export default function DokterPage() {
             {[1, 2, 3].map((n) => <DoctorCardSkeleton key={n} />)}
           </div>
         )}
+        {doctors && doctors.length === 0 && (
+  <EmptyState title="Dokter tidak ditemukan" description="Coba ubah kata kunci atau filter Anda." />
+)}
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {doctors?.map((d) => <DoctorCard key={d.id} doctor={d} />)}
         </div>
