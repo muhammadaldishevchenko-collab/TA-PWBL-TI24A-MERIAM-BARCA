@@ -1,10 +1,12 @@
 'use client';
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toISODate } from '@/lib/format';
+import { createMcuBooking } from '@/lib/services/forms';
 import type { McuBooking, McuPackage } from '@/lib/types/mcu';
 import { required, validEmail, validPhone } from '@/lib/validators';
 
@@ -38,8 +40,31 @@ export default function McuBookingForm({ pkg }: { pkg: McuPackage }) {
     return !Object.values(next).some(Boolean); // true jika tidak ada error
   };
 
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+    setSubmitting(true);
+    try {
+      const data = await createMcuBooking({
+        mcuPackageId: pkg.id,
+        plannedDate: form.plannedDate,
+        patientName: form.patientName.trim(),
+        patientPhone: form.patientPhone.trim(),
+        // kolom kosong harus undefined, bukan '' (backend menolak email '')
+        patientEmail: form.patientEmail.trim() || undefined,
+        notes: form.notes.trim() || undefined,
+      });
+      setResult(data);
+      toast.success('Booking MCU berhasil dibuat');
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <form className="space-y-5" noValidate>
+    <form onSubmit={onSubmit} className="space-y-5" noValidate>
       <div>
         <Label htmlFor="patientName">Nama Lengkap</Label>
         <Input id="patientName" value={form.patientName} onChange={set('patientName')} />
