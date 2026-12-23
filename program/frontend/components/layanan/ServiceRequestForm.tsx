@@ -34,7 +34,45 @@ export default function ServiceRequestForm() {
 
   return (
     <form className="space-y-5" noValidate>
-      {/* kolom (A29) */}
+      <div>
+        <Label>Jenis Layanan</Label>
+        <Select value={type} onValueChange={setType}>
+          <SelectTrigger className="w-full"><SelectValue placeholder="Pilih jenis layanan" /></SelectTrigger>
+          <SelectContent>
+            {TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Err m={errors.type} />
+      </div>
+
+      {type === 'darurat' && (
+        <Alert variant="destructive">
+          <AlertTitle>Kondisi darurat?</AlertTitle>
+          <AlertDescription>
+            Jangan menunggu balasan form ini. Hubungi IGD sekarang:{' '}
+            <a className="font-bold underline" href={`tel:${HOSPITAL.emergencyTel}`}>{HOSPITAL.emergencyPhone}</a>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <div>
+        <Label htmlFor="sr-name">Nama Lengkap</Label>
+        <Input id="sr-name" value={patientName} onChange={(e) => setPatientName(e.target.value)} />
+        <Err m={errors.patientName} />
+      </div>
+      <div>
+        <Label htmlFor="sr-phone">Nomor HP</Label>
+        <Input id="sr-phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+        <Err m={errors.phone} />
+      </div>
+      <div>
+        <Label htmlFor="sr-msg">Pesan</Label>
+        <Textarea id="sr-msg" rows={4} value={message} onChange={(e) => setMessage(e.target.value)} />
+        <Err m={errors.message} />
+      </div>
+      <Button type="submit" size="lg" className="w-full rounded-full" disabled={submitting}>
+        {submitting ? 'Mengirim...' : 'Kirim Permintaan'}
+      </Button>
     </form>
   );
 }
