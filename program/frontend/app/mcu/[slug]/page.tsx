@@ -1,19 +1,30 @@
 'use client';
 import { Check } from 'lucide-react';
 import { useParams } from 'next/navigation';
+import { mutate } from 'swr';
+import EmptyState from '@/components/feedback/EmptyState';
+import ErrorState from '@/components/feedback/ErrorState';
 import PageHeader from '@/components/PageHeader';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { ApiError } from '@/lib/axios';
 import { useMcuPackage } from '@/lib/hook/use-mcu';
 import { formatRupiah } from '@/lib/format';
 
 export default function McuDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { pkg } = useMcuPackage(slug);
+  const { pkg, error, isLoading } = useMcuPackage(slug);
 
   return (
     <>
       <PageHeader title={pkg?.name ?? 'Detail Paket'} subtitle={pkg?.description} />
       <div className="mx-auto max-w-4xl px-4 py-10">
+        {isLoading && <Skeleton className="mt-6 h-64 w-full" />}
+        {error && (error as ApiError).status === 404 ? (
+          <EmptyState title="Paket tidak ditemukan" description="Periksa kembali alamat halaman." />
+        ) : error ? (
+          <ErrorState message={error.message} onRetry={() => mutate(`/mcu/${slug}`)} />
+        ) : null}
         {pkg && <p className="text-3xl font-bold text-brand">{formatRupiah(pkg.price)}</p>}
         {pkg && (
           <section className="mt-8">
@@ -33,7 +44,6 @@ export default function McuDetailPage() {
             <AlertDescription>{pkg.preparation}</AlertDescription>
           </Alert>
         )}
-        {/* loading/error (A17) */}
         {/* tombol (A18) */}
       </div>
     </>
