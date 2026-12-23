@@ -43,8 +43,39 @@ export default function ServiceRequestForm() {
     return !Object.values(next).some(Boolean);
   };
 
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+    setSubmitting(true);
+    try {
+      await createServiceRequest({
+        type: type as ServiceRequestType,
+        patientName: patientName.trim(),
+        phone: phone.trim(),
+        message: message.trim(),
+      });
+      setDone(true);
+      toast.success('Permintaan terkirim');
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (done) {
+    return (
+      <SuccessNotice title="Permintaan layanan terkirim">
+        <p>Tim kami akan menghubungi Anda secepatnya.</p>
+        <Button className="mt-3" size="sm" onClick={() => { setDone(false); setType(''); setPatientName(''); setPhone(''); setMessage(''); }}>
+          Kirim Permintaan Lain
+        </Button>
+      </SuccessNotice>
+    );
+  }
+
   return (
-    <form className="space-y-5" noValidate>
+    <form onSubmit={onSubmit} className="space-y-5" noValidate>
       <div>
         <Label>Jenis Layanan</Label>
         <Select value={type} onValueChange={setType}>
