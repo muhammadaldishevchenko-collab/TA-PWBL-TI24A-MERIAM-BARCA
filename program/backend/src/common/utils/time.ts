@@ -36,3 +36,10 @@ export function addDays(dateStr: string, n: number): string {
   const [y, m, d] = dateStr.split('-').map(Number);
   return todayStr(new Date(y, m - 1, d + n));
 }
+
+// true jika tanggal = hari ini dan jam slot sudah lewat
+export function isPastSlot(dateStr: string, slot: string, now = new Date()): boolean {
+  if (dateStr !== todayStr(now)) return false;
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  return toMin(slot) <= nowMin;
+}
