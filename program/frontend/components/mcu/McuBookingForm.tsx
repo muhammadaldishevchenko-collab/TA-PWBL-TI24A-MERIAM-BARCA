@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import CopyButton from '@/components/CopyButton';
+import CopyButton from '@/components/ui/CopyButton';
 import SuccessNotice from '@/components/feedback/SuccessNotice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
