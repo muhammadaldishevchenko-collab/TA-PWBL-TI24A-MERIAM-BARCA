@@ -1,14 +1,20 @@
 'use client';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import PageHeader from '@/components/PageHeader';
 import ArticleCard from '@/components/artikel/ArticleCard';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useArticleCategories, useArticles } from '@/lib/hook/use-articles';
 
 export default function ArtikelPage() {
   const [category, setCategory] = useState('all');
+  const [keyword, setKeyword] = useState('');
   const { categories } = useArticleCategories();
   const { articles } = useArticles({ category: category === 'all' ? undefined : category });
+  const shown = useMemo(
+    () => (articles ?? []).filter((a) => a.title.toLowerCase().includes(keyword.toLowerCase())),
+    [articles, keyword],
+  );
 
   return (
     <>
@@ -22,8 +28,14 @@ export default function ArtikelPage() {
             </Button>
           ))}
         </div>
+        <Input
+          placeholder="Cari judul artikel..."
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          className="mb-4 max-w-md"
+        />
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {articles?.map((a) => <ArticleCard key={a.id} article={a} />)}
+          {shown.map((a) => <ArticleCard key={a.id} article={a} />)}
         </div>
       </div>
     </>
