@@ -1,11 +1,13 @@
 'use client';
 import { Check } from 'lucide-react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { mutate } from 'swr';
 import EmptyState from '@/components/feedback/EmptyState';
 import ErrorState from '@/components/feedback/ErrorState';
 import PageHeader from '@/components/PageHeader';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { ApiError } from '@/lib/axios';
 import { useMcuPackage } from '@/lib/hook/use-mcu';
@@ -44,7 +46,11 @@ export default function McuDetailPage() {
             <AlertDescription>{pkg.preparation}</AlertDescription>
           </Alert>
         )}
-        {/* tombol (A18) */}
+        {pkg && (
+          <Button asChild size="lg" className="mt-10 rounded-full">
+            <Link href={`/mcu/${pkg.slug}/booking`}>Booking Paket Ini</Link>
+          </Button>
+        )}
       </div>
     </>
   );
