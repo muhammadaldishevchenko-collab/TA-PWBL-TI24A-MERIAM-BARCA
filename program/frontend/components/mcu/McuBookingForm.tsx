@@ -25,7 +25,17 @@ export default function McuBookingForm({ pkg }: { pkg: McuPackage }) {
 
   return (
     <form className="space-y-5" noValidate>
-      {/* kolom (A20, A21) */}
+      <div>
+        <Label htmlFor="patientName">Nama Lengkap</Label>
+        <Input id="patientName" value={form.patientName} onChange={set('patientName')} />
+        <Err m={errors.patientName} />
+      </div>
+      <div>
+        <Label htmlFor="patientPhone">Nomor HP</Label>
+        <Input id="patientPhone" inputMode="tel" placeholder="081234567890" value={form.patientPhone} onChange={set('patientPhone')} />
+        <Err m={errors.patientPhone} />
+      </div>
+      {/* kolom lain (A21) */}
       <Button type="submit" size="lg" className="w-full rounded-full" disabled={submitting}>
         {submitting ? 'Mengirim...' : `Booking ${pkg.name}`}
       </Button>
