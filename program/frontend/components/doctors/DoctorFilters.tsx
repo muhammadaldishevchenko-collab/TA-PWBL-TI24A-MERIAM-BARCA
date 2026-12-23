@@ -2,6 +2,7 @@
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DAY_NAMES } from '@/lib/format';
+import { Button } from '@/components/ui/button';
 import { useSpecialties } from '@/lib/hook/use-doctors';
 
 export interface DoctorFilterValue { search: string; specialty: string; day: string }
@@ -28,7 +29,7 @@ export default function DoctorFilters({ value, onChange }: { value: DoctorFilter
     {DAY_NAMES.map((d, i) => <SelectItem key={d} value={String(i)}>{d}</SelectItem>)}
   </SelectContent>
 </Select>
-      {/* reset (F10) */}
+      <Button type="button" variant="outline" onClick={() => onChange(EMPTY_FILTER)}>Reset</Button>
     </div>
   );
 }
