@@ -1,11 +1,14 @@
 'use client';
+import Link from 'next/link';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import CopyButton from '@/components/CopyButton';
+import SuccessNotice from '@/components/feedback/SuccessNotice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { toISODate } from '@/lib/format';
+import { formatDate, toISODate } from '@/lib/format';
 import { createMcuBooking } from '@/lib/services/forms';
 import type { McuBooking, McuPackage } from '@/lib/types/mcu';
 import { required, validEmail, validPhone } from '@/lib/validators';
@@ -62,6 +65,20 @@ export default function McuBookingForm({ pkg }: { pkg: McuPackage }) {
       setSubmitting(false);
     }
   };
+
+  if (result) {
+    return (
+      <SuccessNotice title="Booking MCU berhasil dibuat">
+        <p>Simpan kode booking Anda:</p>
+        <p className="my-2 text-3xl font-bold tracking-wider text-primary">{result.bookingCode}</p>
+        <p className="text-sm">{result.mcuPackage?.name} · {formatDate(result.plannedDate)}</p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <CopyButton text={result.bookingCode} />
+          <Button asChild size="sm"><Link href="/cek-booking">Cek Status Booking</Link></Button>
+        </div>
+      </SuccessNotice>
+    );
+  }
 
   return (
     <form onSubmit={onSubmit} className="space-y-5" noValidate>
