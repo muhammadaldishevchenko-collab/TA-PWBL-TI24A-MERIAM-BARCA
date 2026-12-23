@@ -35,7 +35,20 @@ export default function McuBookingForm({ pkg }: { pkg: McuPackage }) {
         <Input id="patientPhone" inputMode="tel" placeholder="081234567890" value={form.patientPhone} onChange={set('patientPhone')} />
         <Err m={errors.patientPhone} />
       </div>
-      {/* kolom lain (A21) */}
+      <div>
+        <Label htmlFor="plannedDate">Tanggal Rencana Pemeriksaan</Label>
+        <Input id="plannedDate" type="date" value={form.plannedDate} onChange={set('plannedDate')} />
+        <Err m={errors.plannedDate} />
+      </div>
+      <div>
+        <Label htmlFor="patientEmail">Email (opsional)</Label>
+        <Input id="patientEmail" type="email" value={form.patientEmail} onChange={set('patientEmail')} />
+        <Err m={errors.patientEmail} />
+      </div>
+      <div>
+        <Label htmlFor="notes">Catatan (opsional)</Label>
+        <Textarea id="notes" rows={3} value={form.notes} onChange={set('notes')} />
+      </div>
       <Button type="submit" size="lg" className="w-full rounded-full" disabled={submitting}>
         {submitting ? 'Mengirim...' : `Booking ${pkg.name}`}
       </Button>
