@@ -3,10 +3,21 @@ import { useState } from 'react';
 import PageHeader from '@/components/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useAppointment } from '@/lib/hook/use-appointments';
+import { useMcuBooking } from '@/lib/hook/use-mcu';
 
 export default function CekBookingPage() {
   const [input, setInput] = useState('');
   const [code, setCode] = useState('');
+
+  const isMcu = code.startsWith('MCU-');
+  const isAppt = code.startsWith('HSD-');
+  const mcu = useMcuBooking(isMcu ? code : undefined);
+  const appt = useAppointment(isAppt ? code : undefined);
+
+  const loading = mcu.isLoading || appt.isLoading;
+  const error = mcu.error ?? appt.error;
+  const unknownCode = code !== '' && !isMcu && !isAppt;
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,7 +32,7 @@ export default function CekBookingPage() {
           <Input placeholder="Contoh: HSD-2026-K7M2" value={input} onChange={(e) => setInput(e.target.value)} />
           <Button type="submit" disabled={!input.trim()}>Cari</Button>
         </form>
-        {/* hasil (A42) */}
+        {/* hasil (A45) */}
       </div>
     </>
   );
