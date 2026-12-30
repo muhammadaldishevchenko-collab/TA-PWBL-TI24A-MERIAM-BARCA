@@ -65,7 +65,11 @@ const validate = () => {
   } catch (err) {
     const e = err as ApiError;
     toast.error(e.message);
-    // (F27 menambahkan penanganan slot bentrok di sini)
+    if (e.status === 409) {
+  setSlot(''); // kosongkan pilihan lama
+  // muat ulang semua data ketersediaan
+  mutate((key) => typeof key === 'string' && key.startsWith('/appointments/availability'));
+}
   } finally {
     setSubmitting(false);
   }
