@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,13 +13,24 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { HOSPITAL, NAV_LINKS } from '@/lib/constants';
+import NavLinks from '@/components/NavLinks';
+
+function NavLinksFallback() {
+  return (
+    <ul className="hidden items-center gap-1 lg:flex" aria-hidden="true">
+      {NAV_LINKS.map((l) => (
+        <li key={l.href}>
+          <span className="rounded-md px-3 py-2 text-sm font-medium text-gray-700">
+            {l.label}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function Navbar() {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
-
-  const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname.startsWith(href);
 
   return (
     <header className="sticky top-0 z-40 bg-white shadow-sm">
@@ -35,20 +45,9 @@ export default function Navbar() {
           <span className="text-lg font-bold text-primary">{HOSPITAL.name}</span>
         </Link>
 
-        <ul className="hidden items-center gap-1 lg:flex">
-          {NAV_LINKS.map((l) => (
-            <li key={l.href}>
-              <Link
-                href={l.href}
-                className={`rounded-md px-3 py-2 text-sm font-medium transition hover:bg-surface hover:text-primary ${
-                  isActive(l.href) ? 'text-primary' : 'text-gray-700'
-                }`}
-              >
-                {l.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <Suspense fallback={<NavLinksFallback />}>
+          <NavLinks />
+        </Suspense>
 
         <Button asChild className="hidden rounded-full lg:inline-flex">
           <Link href="/booking">Booking Dokter</Link>
