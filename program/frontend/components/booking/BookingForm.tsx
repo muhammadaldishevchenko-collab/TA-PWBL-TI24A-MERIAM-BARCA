@@ -46,7 +46,18 @@ export default function BookingForm() {
   const pickDoctor = (v: string) => { setDoctorId(v); setScheduleId(''); setDate(''); setSlot(''); };
   const pickSchedule = (v: string) => { setScheduleId(v); setDate(''); setSlot(''); };
   const pickDate = (v: string) => { setDate(v); setSlot(''); };
-
+const validate = () => {
+  const next = {
+    doctor: doctorId ? undefined : 'Dokter wajib dipilih',
+    schedule: scheduleId ? undefined : 'Hari praktik wajib dipilih',
+    date: date ? undefined : 'Tanggal wajib dipilih',
+    slot: slot ? undefined : 'Jam kunjungan wajib dipilih',
+    name: required(name, 'Nama lengkap'),
+    phone: required(phone, 'Nomor HP') ?? validPhone(phone),
+  };
+  setErrors(next);
+  return !Object.values(next).some(Boolean);
+};
   return (
     <form className="space-y-5" noValidate>
       <div>
