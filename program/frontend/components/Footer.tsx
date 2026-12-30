@@ -1,6 +1,16 @@
+'use client';
+import { useSyncExternalStore } from 'react';
 import { HOSPITAL, INSURANCES } from '@/lib/constants';
 
+const subscribe = () => () => {};
+
 export default function Footer() {
+  const year = useSyncExternalStore(
+    subscribe,
+    () => new Date().getFullYear(), // nilai di browser
+    () => null,                     // nilai saat prerender di server
+  );
+
   return (
     <footer className="mt-16 bg-primary-dark text-white">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-3">
@@ -31,7 +41,7 @@ export default function Footer() {
         </div>
       </div>
       <div className="border-t border-white/20 py-4 text-center text-xs text-white/70">
-        © {new Date().getFullYear()} {HOSPITAL.name}. Proyek tugas akhir Pemrograman Web Berbasis Layanan.
+        © {year ?? ''} {HOSPITAL.name}. Proyek tugas akhir Pemrograman Web Berbasis Layanan.
       </div>
     </footer>
   );
