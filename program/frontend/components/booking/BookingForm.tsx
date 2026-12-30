@@ -83,7 +83,17 @@ export default function BookingForm() {
   </Select>
   <Err m={errors.schedule} />
 </div>
-{/* tanggal (F22) */}
+<div>
+  <Label>Tanggal Kunjungan</Label>
+  <Select value={date} onValueChange={pickDate} disabled={!schedule}>
+    <SelectTrigger className="w-full"><SelectValue placeholder="Pilih tanggal" /></SelectTrigger>
+    <SelectContent>
+      {dates.map((d) => <SelectItem key={d} value={d}>{formatDate(d)}</SelectItem>)}
+    </SelectContent>
+  </Select>
+  <Err m={errors.date} />
+</div>
+{/* slot (F23) */}
       {/* data pasien (F24) */}
     </form>
   );
