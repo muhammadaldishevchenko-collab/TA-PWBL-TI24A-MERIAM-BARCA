@@ -85,6 +85,25 @@ const validate = () => {
   setErrors(next);
   return !Object.values(next).some(Boolean);
 };
+if (result) {
+  return (
+    <SuccessNotice title="Booking janji temu berhasil">
+      <p>Simpan kode booking Anda:</p>
+      <p className="my-2 text-3xl font-bold tracking-wider text-primary">{result.bookingCode}</p>
+      <ul className="space-y-1 text-sm">
+        <li><b>Dokter:</b> {result.doctor?.name}</li>
+        <li><b>Jadwal:</b> {formatDate(result.appointmentDate)}, pukul {formatTime(result.slotTime)}</li>
+        <li><b>Nomor antrean:</b> {result.queueNumber}</li>
+        <li><b>Status:</b> menunggu konfirmasi admin</li>
+      </ul>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <CopyButton text={result.bookingCode} />
+        <Button asChild size="sm"><a href="/cek-booking">Cek Status Booking</a></Button>
+        <Button size="sm" variant="outline" onClick={() => { setResult(null); setDate(''); setSlot(''); }}>Booking Lagi</Button>
+      </div>
+    </SuccessNotice>
+  );
+}
   return (
     <form className="space-y-5" noValidate>
       <div>
