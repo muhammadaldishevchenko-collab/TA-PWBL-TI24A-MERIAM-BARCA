@@ -1,14 +1,14 @@
 'use client';
-import useSWR from 'swr';
 import Link from 'next/link';
 import SectionHeading from '@/components/SectionHeading';
-import DoctorCard, { DoctorItem } from '@/components/DoctorCard';
+import DoctorCard from '@/components/doctors/DoctorCard';
+import { useDoctors } from '@/lib/hook/use-doctors';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function FeaturedDoctors() {
-  const { data, isLoading } = useSWR<DoctorItem[]>('/doctors');
-  const doctors = Array.isArray(data) ? data.slice(0, 4) : [];
+  const { doctors: data, isLoading } = useDoctors();
+  const doctors = data?.slice(0, 4) ?? [];
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
