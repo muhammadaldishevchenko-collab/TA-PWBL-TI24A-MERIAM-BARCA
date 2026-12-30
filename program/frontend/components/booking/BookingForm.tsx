@@ -93,7 +93,13 @@ export default function BookingForm() {
   </Select>
   <Err m={errors.date} />
 </div>
-{/* slot (F23) */}
+<div>
+  <Label>Jam Kunjungan</Label>
+  <div className="mt-2">
+    <SlotPicker scheduleId={schedule?.id} date={date || undefined} value={slot} onChange={setSlot} />
+  </div>
+  <Err m={errors.slot} />
+</div>
       {/* data pasien (F24) */}
     </form>
   );
