@@ -100,7 +100,23 @@ export default function BookingForm() {
   </div>
   <Err m={errors.slot} />
 </div>
-      {/* data pasien (F24) */}
+      <div>
+  <Label htmlFor="b-name">Nama Lengkap</Label>
+  <Input id="b-name" value={name} onChange={(e) => setName(e.target.value)} />
+  <Err m={errors.name} />
+</div>
+<div>
+  <Label htmlFor="b-phone">Nomor HP</Label>
+  <Input id="b-phone" inputMode="tel" placeholder="081234567890" value={phone} onChange={(e) => setPhone(e.target.value)} />
+  <Err m={errors.phone} />
+</div>
+<div>
+  <Label htmlFor="b-complaint">Keluhan Singkat (opsional)</Label>
+  <Textarea id="b-complaint" rows={3} value={complaint} onChange={(e) => setComplaint(e.target.value)} />
+</div>
+<Button type="submit" size="lg" className="w-full rounded-full" disabled={submitting}>
+  {submitting ? 'Memproses...' : 'Booking Sekarang'}
+</Button>
     </form>
   );
 }
