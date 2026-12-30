@@ -1,6 +1,6 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { mutate } from 'swr';
 import { toast } from 'sonner';
 import SlotPicker from '@/components/booking/SlotPicker';
@@ -39,7 +39,7 @@ export default function BookingForm() {
   const { doctors } = useDoctors({ specialty: specialty === 'all' ? undefined : specialty });
   const doctor = doctors?.find((d) => String(d.id) === doctorId);
   const schedule = doctor?.schedules?.find((s) => String(s.id) === scheduleId);
-  const dates = useMemo(() => (schedule ? nextDatesForDay(schedule.dayOfWeek) : []), [schedule]);
+  const dates = schedule ? nextDatesForDay(schedule.dayOfWeek) : [];
 
   // Saat pilihan atas berubah, pilihan di bawahnya direset
   const pickSpecialty = (v: string) => { setSpecialty(v); setDoctorId(''); setScheduleId(''); setDate(''); setSlot(''); };
@@ -69,7 +69,21 @@ export default function BookingForm() {
   </Select>
   <Err m={errors.doctor} />
 </div>
-{/* jadwal (F21) */}
+<div>
+  <Label>Hari Praktik</Label>
+  <Select value={scheduleId} onValueChange={pickSchedule} disabled={!doctor}>
+    <SelectTrigger className="w-full"><SelectValue placeholder="Pilih hari praktik" /></SelectTrigger>
+    <SelectContent>
+      {doctor?.schedules?.map((s) => (
+        <SelectItem key={s.id} value={String(s.id)}>
+          {DAY_NAMES[s.dayOfWeek]}, {formatTime(s.startTime)}–{formatTime(s.endTime)}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
+  <Err m={errors.schedule} />
+</div>
+{/* tanggal (F22) */}
       {/* data pasien (F24) */}
     </form>
   );
