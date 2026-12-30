@@ -49,7 +49,27 @@ export default function BookingForm() {
 
   return (
     <form className="space-y-5" noValidate>
-      {/* pilihan (F20, F21, F22) */}
+      <div>
+  <Label>Poli (opsional, untuk menyaring dokter)</Label>
+  <Select value={specialty} onValueChange={pickSpecialty}>
+    <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+    <SelectContent>
+      <SelectItem value="all">Semua poli</SelectItem>
+      {specialties?.map((s) => <SelectItem key={s.id} value={s.slug}>{s.name}</SelectItem>)}
+    </SelectContent>
+  </Select>
+</div>
+<div>
+  <Label>Dokter</Label>
+  <Select value={doctorId} onValueChange={pickDoctor}>
+    <SelectTrigger className="w-full"><SelectValue placeholder="Pilih dokter" /></SelectTrigger>
+    <SelectContent>
+      {doctors?.map((d) => <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>)}
+    </SelectContent>
+  </Select>
+  <Err m={errors.doctor} />
+</div>
+{/* jadwal (F21) */}
       {/* data pasien (F24) */}
     </form>
   );
