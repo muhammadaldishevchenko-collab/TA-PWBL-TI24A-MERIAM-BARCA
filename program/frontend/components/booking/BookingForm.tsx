@@ -47,6 +47,29 @@ export default function BookingForm() {
   const pickSchedule = (v: string) => { setScheduleId(v); setDate(''); setSlot(''); };
   const pickDate = (v: string) => { setDate(v); setSlot(''); };
 const validate = () => {
+    const onSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  if (!validate()) return;
+  setSubmitting(true);
+  try {
+    const data = await createAppointment({
+      scheduleId: Number(scheduleId),
+      appointmentDate: date,
+      slotTime: slot,
+      patientName: name.trim(),
+      patientPhone: phone.trim(),
+      complaint: complaint.trim() || undefined,
+    });
+    setResult(data);
+    toast.success('Booking berhasil dibuat');
+  } catch (err) {
+    const e = err as ApiError;
+    toast.error(e.message);
+    // (F27 menambahkan penanganan slot bentrok di sini)
+  } finally {
+    setSubmitting(false);
+  }
+};
   const next = {
     doctor: doctorId ? undefined : 'Dokter wajib dipilih',
     schedule: scheduleId ? undefined : 'Hari praktik wajib dipilih',
