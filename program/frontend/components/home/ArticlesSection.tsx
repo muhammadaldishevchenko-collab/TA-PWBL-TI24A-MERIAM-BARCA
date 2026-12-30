@@ -1,9 +1,9 @@
 'use client';
-import useSWR from 'swr';
 import Link from 'next/link';
 import SectionHeading from '@/components/SectionHeading';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useArticles } from '@/lib/hook/use-articles';
 
 interface ArticleItem {
   id: number | string;
@@ -15,9 +15,8 @@ interface ArticleItem {
 }
 
 export default function ArticlesSection() {
-  const { data, isLoading } = useSWR<ArticleItem[]>('/articles');
-  const articles = Array.isArray(data) ? data.slice(0, 3) : [];
-
+  const { articles: data, isLoading } = useArticles();
+  const articles = data?.slice(0, 3) ?? [];
   return (
     <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
