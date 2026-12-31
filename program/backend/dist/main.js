@@ -11,7 +11,7 @@ async function bootstrap() {
     app.useGlobalInterceptors(new response_interceptor_1.ResponseInterceptor());
     app.useGlobalFilters(new all_exceptions_filter_1.AllExceptionsFilter());
     app.enableCors({
-        origin: process.env.FRONTEND_URL,
+        origin: process.env.FRONTEND_URL ?? 'http://localhost:3000',
         credentials: true,
     });
     app.useGlobalPipes(new common_1.ValidationPipe({
