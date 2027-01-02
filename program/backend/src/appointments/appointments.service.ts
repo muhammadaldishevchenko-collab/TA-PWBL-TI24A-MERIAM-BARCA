@@ -37,4 +37,68 @@ export class AppointmentsService {
       throw new BadRequestException(`Booking maksimal H+${MAX_DAYS_AHEAD} dari hari ini`);
     }
   }
+
+  async getAvailability(query: QueryAvailabilityDto) {
+    this.assertBookableDate(query.date);
+
+    const schedule = await this.scheduleRepo.findOne({
+      where: { id: query.scheduleId },
+      relations: ['doctor', 'doctor.specialty'],
+    });
+    if (!schedule) throw new NotFoundException('Jadwal praktik tidak ditemukan');
+
+    const dayOfWeek = dayOfWeekOf(query.date);
+    if (schedule.dayOfWeek !== dayOfWeek) {
+      return {
+        scheduleId: schedule.id,
+        date: query.date,
+        dayName: DAY_NAMES_ID[dayOfWeek],
+        isOpen: false,
+        reason: `Dokter tidak praktik pada hari ${DAY_NAMES_ID[dayOfWeek]}`,
+        slotDurationMinutes: schedule.slotMinutes,
+        quotaPerSlot: schedule.quota,
+        slots: [],
+      };
+    }
+
+    const activeBookings = await this.repo.find({
+      where: {
+        scheduleId: schedule.id,
+        appointmentDate: query.date,
+        status: Not(BookingStatus.CANCELLED),
+      },
+      select: ['slotTime'],
+    });
+
+    const countBySlot = new Map<string, number>();
+    for (const b of activeBookings) {
+      countBySlot.set(b.slotTime, (countBySlot.get(b.slotTime) ?? 0) + 1);
+    }
+
+    const allSlots = generateSlots(schedule.startTime, schedule.endTime, schedule.slotMinutes);
+
+    const slots = allSlots.map((time) => {
+      const booked = countBySlot.get(time) ?? 0;
+      const isPast = isPastSlot(query.date, time);
+      const remaining = Math.max(0, schedule.quota - booked);
+      return {
+        time,
+        booked,
+        quota: schedule.quota,
+        remaining,
+        isPast,
+        available: !isPast && remaining > 0,
+      };
+    });
+
+    return {
+      scheduleId: schedule.id,
+      date: query.date,
+      dayName: DAY_NAMES_ID[dayOfWeek],
+      isOpen: true,
+      slotDurationMinutes: schedule.slotMinutes,
+      quotaPerSlot: schedule.quota,
+      slots,
+    };
+  }
 }
