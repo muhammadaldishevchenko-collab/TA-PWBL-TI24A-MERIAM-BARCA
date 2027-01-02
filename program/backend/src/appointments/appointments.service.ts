@@ -24,5 +24,17 @@ export class AppointmentsService {
     private dataSource: DataSource, // dipakai untuk transaksi
   ) {}
 
-  // method ditambahkan DI BAWAH sini, sebelum } penutup class
+  private assertBookableDate(dateStr: string): void {
+    if (!isRealDate(dateStr)) {
+      throw new BadRequestException('Tanggal tidak valid');
+    }
+    const today = todayStr();
+    if (dateStr < today) {
+      throw new BadRequestException('Tidak bisa booking untuk tanggal yang sudah lewat');
+    }
+    const maxDate = addDays(today, MAX_DAYS_AHEAD);
+    if (dateStr > maxDate) {
+      throw new BadRequestException(`Booking maksimal H+${MAX_DAYS_AHEAD} dari hari ini`);
+    }
+  }
 }
