@@ -1,6 +1,6 @@
 import {
-  BadRequestException, ConflictException, ForbiddenException, Injectable,
-  InternalServerErrorException, NotFoundException,
+  BadRequestException, ConflictException, ForbiddenException,
+  Injectable, InternalServerErrorException, NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Not, Repository } from 'typeorm';
@@ -9,6 +9,7 @@ import { BookingStatus } from '../common/enums';
 import { generateBookingCode } from '../common/utils/booking-code';
 import { normalizePhone } from '../common/utils/phone';
 import { addDays, dayOfWeekOf, generateSlots, isPastSlot, isRealDate, todayStr } from '../common/utils/time';
+import { Doctor } from '../doctors/entities/doctor.entity';
 import { Schedule } from '../schedules/entities/schedule.entity';
 import { CancelAppointmentDto } from './dto/cancel-appointment.dto';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
@@ -23,202 +24,165 @@ export class AppointmentsService {
     private dataSource: DataSource, // dipakai untuk transaksi
   ) {}
 
-  private assertBookableDate(dateStr: string): void {
-    if (!isRealDate(dateStr)) {
-      throw new BadRequestException('Tanggal tidak valid');
-    }
+  // N16: Dipakai oleh cek ketersediaan DAN pembuatan booking
+  private assertBookableDate(schedule: Schedule, date: string) {
+    if (!isRealDate(date)) throw new BadRequestException('Tanggal tidak valid');
     const today = todayStr();
-    if (dateStr < today) {
-      throw new BadRequestException('Tidak bisa booking untuk tanggal yang sudah lewat');
+    if (date < today) throw new BadRequestException('Tanggal kunjungan tidak boleh di masa lalu');
+    if (date > addDays(today, MAX_DAYS_AHEAD)) {
+      throw new BadRequestException(`Booking maksimal ${MAX_DAYS_AHEAD} hari ke depan`);
     }
-    const maxDate = addDays(today, MAX_DAYS_AHEAD);
-    if (dateStr > maxDate) {
-      throw new BadRequestException(`Booking maksimal H+${MAX_DAYS_AHEAD} dari hari ini`);
+    const day = dayOfWeekOf(date);
+    if (day !== schedule.dayOfWeek) {
+      throw new BadRequestException(
+        `Dokter hanya praktik hari ${DAY_NAMES_ID[schedule.dayOfWeek]}, tanggal ini jatuh pada hari ${DAY_NAMES_ID[day]}`,
+      );
     }
   }
 
-  async getAvailability(query: QueryAvailabilityDto) {
-    this.assertBookableDate(query.date);
-
-    const schedule = await this.scheduleRepo.findOne({
-      where: { id: query.scheduleId },
-      relations: ['doctor', 'doctor.specialty'],
-    });
+  // N17: service cek ketersediaan slot
+  async getAvailability(q: QueryAvailabilityDto) {
+    const schedule = await this.scheduleRepo.findOneBy({ id: q.scheduleId });
     if (!schedule) throw new NotFoundException('Jadwal praktik tidak ditemukan');
+    this.assertBookableDate(schedule, q.date);
 
-    const dayOfWeek = dayOfWeekOf(query.date);
-    if (schedule.dayOfWeek !== dayOfWeek) {
-      return {
-        scheduleId: schedule.id,
-        date: query.date,
-        dayName: DAY_NAMES_ID[dayOfWeek],
-        isOpen: false,
-        reason: `Dokter tidak praktik pada hari ${DAY_NAMES_ID[dayOfWeek]}`,
-        slotDurationMinutes: schedule.slotMinutes,
-        quotaPerSlot: schedule.quota,
-        slots: [],
-      };
-    }
-
-    const activeBookings = await this.repo.find({
-      where: {
-        scheduleId: schedule.id,
-        appointmentDate: query.date,
-        status: Not(BookingStatus.CANCELLED),
-      },
-      select: ['slotTime'],
+    // booking AKTIF saja (yang dibatalkan tidak menghabiskan slot/kuota)
+    const active = await this.repo.find({
+      where: { scheduleId: schedule.id, appointmentDate: q.date, status: Not(BookingStatus.CANCELLED) },
     });
+    const taken = new Set(active.map((a) => a.slotTime.slice(0, 5)));
+    const remaining = Math.max(schedule.quota - active.length, 0);
 
-    const countBySlot = new Map<string, number>();
-    for (const b of activeBookings) {
-      countBySlot.set(b.slotTime, (countBySlot.get(b.slotTime) ?? 0) + 1);
-    }
-
-    const allSlots = generateSlots(schedule.startTime, schedule.endTime, schedule.slotMinutes);
-
-    const slots = allSlots.map((time) => {
-      const booked = countBySlot.get(time) ?? 0;
-      const isPast = isPastSlot(query.date, time);
-      const remaining = Math.max(0, schedule.quota - booked);
-      return {
-        time,
-        booked,
-        quota: schedule.quota,
-        remaining,
-        isPast,
-        available: !isPast && remaining > 0,
-      };
-    });
+    const slots = generateSlots(schedule.startTime, schedule.endTime, schedule.slotMinutes).map((time) => ({
+      time,
+      available: remaining > 0 && !taken.has(time) && !isPastSlot(q.date, time),
+    }));
 
     return {
       scheduleId: schedule.id,
-      date: query.date,
-      dayName: DAY_NAMES_ID[dayOfWeek],
-      isOpen: true,
-      slotDurationMinutes: schedule.slotMinutes,
-      quotaPerSlot: schedule.quota,
+      date: q.date,
+      startTime: schedule.startTime,
+      endTime: schedule.endTime,
+      quota: schedule.quota,
+      booked: active.length,
+      remaining,
       slots,
     };
   }
 
-  async create(dto: CreateAppointmentDto) {
-    this.assertBookableDate(dto.appointmentDate);
-
-    const schedule = await this.scheduleRepo.findOne({
-      where: { id: dto.scheduleId },
-      relations: ['doctor', 'doctor.specialty'],
-    });
-    if (!schedule) throw new NotFoundException('Jadwal praktik tidak ditemukan');
-
-    const dayOfWeek = dayOfWeekOf(dto.appointmentDate);
-    if (schedule.dayOfWeek !== dayOfWeek) {
-      throw new BadRequestException(`Dokter tidak praktik pada hari ${DAY_NAMES_ID[dayOfWeek]}`);
-    }
-
-    const validSlots = generateSlots(schedule.startTime, schedule.endTime, schedule.slotMinutes);
-    if (!validSlots.includes(dto.slotTime)) {
-      throw new BadRequestException('Jam slot tidak tersedia pada jadwal ini');
-    }
-
-    if (isPastSlot(dto.appointmentDate, dto.slotTime)) {
-      throw new BadRequestException('Jam slot sudah lewat');
-    }
-
-    const phoneNormalized = normalizePhone(dto.patientPhone);
-
+  // N20, N21, N22, N23: transaksi + kunci jadwal + validasi slot + kuota + antrean
+  private createOnce(dto: CreateAppointmentDto): Promise<string> {
     return this.dataSource.transaction(async (manager) => {
-      // Lock baris jadwal untuk mencegah race condition saat booking bersamaan
-      const lockedSchedule = await manager.findOne(Schedule, {
-        where: { id: schedule.id },
+      // Kunci baris jadwal ini. Request lain untuk jadwal yang sama menunggu di sini.
+      const schedule = await manager.findOne(Schedule, {
+        where: { id: dto.scheduleId },
         lock: { mode: 'pessimistic_write' },
       });
-      if (!lockedSchedule) throw new NotFoundException('Jadwal praktik tidak ditemukan');
+      if (!schedule) throw new NotFoundException('Jadwal praktik tidak ditemukan');
 
-      const existingSameSlot = await manager.find(Appointment, {
+      const doctor = await manager.findOne(Doctor, { where: { id: schedule.doctorId, isActive: true } });
+      if (!doctor) throw new NotFoundException('Dokter tidak tersedia');
+
+      this.assertBookableDate(schedule, dto.appointmentDate);
+
+      // N21: validasi slot waktu
+      const validSlots = generateSlots(schedule.startTime, schedule.endTime, schedule.slotMinutes);
+      if (!validSlots.includes(dto.slotTime)) {
+        throw new BadRequestException('Jam tersebut bukan slot praktik dokter');
+      }
+      if (isPastSlot(dto.appointmentDate, dto.slotTime)) {
+        throw new BadRequestException('Jam tersebut sudah lewat');
+      }
+
+      // N22: cek kuota harian
+      const activeCount = await manager.count(Appointment, {
         where: {
           scheduleId: schedule.id,
           appointmentDate: dto.appointmentDate,
-          slotTime: dto.slotTime,
           status: Not(BookingStatus.CANCELLED),
         },
-        select: ['patientPhone'],
       });
-      const hasDuplicatePhone = existingSameSlot.some(
-        (b) => normalizePhone(b.patientPhone) === phoneNormalized,
+      if (activeCount >= schedule.quota) {
+        throw new ConflictException('Kuota praktik pada tanggal ini sudah penuh');
+      }
+
+      // N23: nomor antrean & simpan
+      const row = await manager
+        .createQueryBuilder(Appointment, 'a')
+        .select('COALESCE(MAX(a.queueNumber), 0)', 'max')
+        .where('a.scheduleId = :sid AND a.appointmentDate = :d', {
+          sid: schedule.id,
+          d: dto.appointmentDate,
+        })
+        .getRawOne<{ max: string }>();
+      const queueNumber = Number(row?.max ?? 0) + 1;
+
+      const saved = await manager.save(
+        manager.create(Appointment, {
+          bookingCode: generateBookingCode('HSD'),
+          scheduleId: schedule.id,
+          doctorId: schedule.doctorId,
+          appointmentDate: dto.appointmentDate,
+          slotTime: dto.slotTime,
+          queueNumber,
+          patientName: dto.patientName.trim(),
+          patientPhone: dto.patientPhone.trim(),
+          complaint: dto.complaint?.trim() || null,
+          status: BookingStatus.PENDING,
+        }),
       );
-      if (hasDuplicatePhone) {
-        throw new ConflictException('Nomor HP ini sudah terdaftar pada slot yang sama');
-      }
+      return saved.bookingCode;
+    });
+  }
 
-      const bookedCount = existingSameSlot.length;
-      if (bookedCount >= lockedSchedule.quota) {
-        throw new ConflictException('Kuota slot sudah penuh');
-      }
+  // N24: method create + coba ulang kode kembar
+  async create(dto: CreateAppointmentDto) {
+    let code: string | null = null;
 
-      let bookingCode = generateBookingCode('HSD');
-      for (let i = 0; i < 5; i++) {
-        const exists = await manager.findOne(Appointment, { where: { bookingCode } });
-        if (!exists) break;
-        bookingCode = generateBookingCode('HSD');
-      }
-
-      const entity = manager.create(Appointment, {
-        bookingCode,
-        scheduleId: schedule.id,
-        doctorId: schedule.doctorId,
-        appointmentDate: dto.appointmentDate,
-        slotTime: dto.slotTime,
-        queueNumber: bookedCount + 1,
-        patientName: dto.patientName.trim(),
-        patientPhone: dto.patientPhone.trim(),
-        complaint: dto.complaint?.trim() || null,
-        status: BookingStatus.PENDING,
-      });
-
+    for (let attempt = 0; attempt < 5; attempt++) {
       try {
-        const saved = await manager.save(Appointment, entity);
-        return {
-          ...saved,
-          doctor: schedule.doctor,
-          schedule,
-        };
-      } catch (err: any) {
-        if (err?.code === '23505') {
-          throw new ConflictException('Slot baru saja terisi, silakan pilih slot lain');
+        code = await this.createOnce(dto);
+        break;
+      } catch (e: any) {
+        if (e?.code !== '23505') throw e;
+
+        if (e.constraint === 'uq_active_slot') {
+          throw new ConflictException('Slot ini baru saja dipesan pasien lain. Silakan pilih slot lain.');
         }
-        throw new InternalServerErrorException('Gagal menyimpan pendaftaran');
       }
-    });
+    }
+    if (!code) throw new InternalServerErrorException('Gagal membuat kode booking, silakan coba lagi');
+    return this.findByCode(code);
   }
 
-  async findByCode(bookingCode: string) {
-    const normalizedCode = bookingCode.trim().toUpperCase();
-    const appointment = await this.repo.findOne({
-      where: { bookingCode: normalizedCode },
-      relations: ['doctor', 'doctor.specialty', 'schedule'],
+  // N26: service cari booking by kode
+  async findByCode(code: string) {
+    const booking = await this.repo.findOne({
+      where: { bookingCode: code.toUpperCase() },
+      relations: { doctor: { specialty: true }, schedule: true },
     });
-    if (!appointment) {
-      throw new NotFoundException('Kode booking tidak ditemukan');
-    }
-    return appointment;
+    if (!booking) throw new NotFoundException('Kode booking tidak ditemukan');
+    return booking;
   }
 
-  async cancel(bookingCode: string, dto: CancelAppointmentDto) {
-    const appointment = await this.findByCode(bookingCode);
+  // N28: service batalkan booking
+  async cancel(code: string, dto: CancelAppointmentDto) {
+    await this.dataSource.transaction(async (manager) => {
+      const booking = await manager.findOne(Appointment, {
+        where: { bookingCode: code.toUpperCase() },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!booking) throw new NotFoundException('Kode booking tidak ditemukan');
 
-    if (normalizePhone(appointment.patientPhone) !== normalizePhone(dto.patientPhone)) {
-      throw new ForbiddenException('Nomor HP tidak cocok dengan data booking');
-    }
-
-    if (appointment.status === BookingStatus.CANCELLED) {
-      throw new ConflictException('Booking sudah dibatalkan sebelumnya');
-    }
-
-    if (appointment.status === BookingStatus.COMPLETED) {
-      throw new BadRequestException('Booking yang sudah selesai tidak dapat dibatalkan');
-    }
-
-    appointment.status = BookingStatus.CANCELLED;
-    return this.repo.save(appointment);
+      if (normalizePhone(booking.patientPhone) !== normalizePhone(dto.patientPhone)) {
+        throw new ForbiddenException('Nomor HP tidak cocok dengan data booking');
+      }
+      if (booking.status !== BookingStatus.PENDING && booking.status !== BookingStatus.CONFIRMED) {
+        throw new BadRequestException(`Booking berstatus "${booking.status}" tidak dapat dibatalkan`);
+      }
+      booking.status = BookingStatus.CANCELLED;
+      await manager.save(booking);
+    });
+    return this.findByCode(code);
   }
 }

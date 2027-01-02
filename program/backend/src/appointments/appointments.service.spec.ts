@@ -3,7 +3,8 @@ import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BookingStatus } from '../common/enums';
-import { addDays, dayOfWeekOf, todayStr } from '../common/utils/time';
+import { addDays, todayStr } from '../common/utils/time';
+import { Doctor } from '../doctors/entities/doctor.entity';
 import { Schedule } from '../schedules/entities/schedule.entity';
 import { AppointmentsService } from './appointments.service';
 import { Appointment } from './entities/appointment.entity';
@@ -19,11 +20,20 @@ describe('AppointmentsService', () => {
 
   const mockScheduleRepo = {
     findOne: jest.fn(),
+    findOneBy: jest.fn(),
+  };
+
+  const qb = {
+    select: jest.fn().mockReturnThis(),
+    where: jest.fn().mockReturnThis(),
+    getRawOne: jest.fn(),
   };
 
   const manager = {
     findOne: jest.fn(),
     find: jest.fn(),
+    count: jest.fn(),
+    createQueryBuilder: jest.fn(() => qb),
     create: jest.fn((_, data) => data),
     save: jest.fn(async (_, data) => ({ id: 1, ...data })),
   };
@@ -48,46 +58,47 @@ describe('AppointmentsService', () => {
   });
 
   it('menolak tanggal booking yang sudah lewat', async () => {
+    mockScheduleRepo.findOneBy.mockResolvedValue({
+      id: 1,
+      dayOfWeek: 1,
+      startTime: '08:00',
+      endTime: '10:00',
+      slotMinutes: 30,
+      quota: 2,
+    });
+
     await expect(
       service.getAvailability({ scheduleId: 1, date: '2020-01-01' }),
     ).rejects.toThrow(BadRequestException);
   });
 
-  it('mengembalikan jadwal tutup jika hari tidak sesuai jadwal dokter', async () => {
-    mockScheduleRepo.findOne.mockResolvedValue({
+  it('menolak ketersediaan jika hari tidak sesuai jadwal dokter', async () => {
+    mockScheduleRepo.findOneBy.mockResolvedValue({
       id: 1,
       dayOfWeek: 1, // Senin
       startTime: '08:00',
       endTime: '10:00',
       slotMinutes: 30,
       quota: 2,
-      doctor: { id: 1, name: 'Dr. Andi' },
     });
 
-    const result = await service.getAvailability({ scheduleId: 1, date: '2027-01-02' }); // Sabtu
-    expect(result.isOpen).toBe(false);
-    expect(result.slots).toEqual([]);
+    await expect(
+      service.getAvailability({ scheduleId: 1, date: '2027-01-02' }), // Sabtu
+    ).rejects.toThrow(BadRequestException);
   });
 
   it('menolak booking jika kuota slot sudah penuh dalam transaksi', async () => {
     const tomorrow = addDays(todayStr(), 1);
-    const dayOfWeek = dayOfWeekOf(tomorrow);
+    const dayOfWeek = new Date(`${tomorrow}T00:00:00`).getDay();
 
-    mockScheduleRepo.findOne.mockResolvedValue({
-      id: 1,
-      doctorId: 10,
-      dayOfWeek,
-      startTime: '08:00',
-      endTime: '10:00',
-      slotMinutes: 30,
-      quota: 1,
-      doctor: { id: 10, name: 'Dr. Andi' },
+    manager.findOne.mockImplementation(async (entity: any) => {
+      if (entity === Schedule) {
+        return { id: 1, doctorId: 10, dayOfWeek, startTime: '08:00', endTime: '10:00', slotMinutes: 30, quota: 1 };
+      }
+      if (entity === Doctor) return { id: 10, isActive: true };
+      return null;
     });
-
-    manager.findOne
-      .mockResolvedValueOnce({ id: 1, quota: 1 }) // lockedSchedule
-      .mockResolvedValue(null); // bookingCode check
-    manager.find.mockResolvedValueOnce([{ patientPhone: '081111111111' }]);
+    manager.count.mockResolvedValue(1);
 
     await expect(
       service.create({
@@ -101,7 +112,7 @@ describe('AppointmentsService', () => {
   });
 
   it('menolak pembatalan jika nomor HP tidak cocok', async () => {
-    mockRepo.findOne.mockResolvedValue({
+    manager.findOne.mockResolvedValueOnce({
       bookingCode: 'HSD-2027-ABCD',
       patientPhone: '081234567890',
       status: BookingStatus.PENDING,
@@ -113,7 +124,7 @@ describe('AppointmentsService', () => {
   });
 
   it('melempar NotFoundException jika kode booking tidak ada', async () => {
-    mockRepo.findOne.mockResolvedValue(null);
+    manager.findOne.mockResolvedValueOnce(null);
     await expect(service.findByCode('HSD-2027-NONE')).rejects.toThrow(NotFoundException);
   });
 });
