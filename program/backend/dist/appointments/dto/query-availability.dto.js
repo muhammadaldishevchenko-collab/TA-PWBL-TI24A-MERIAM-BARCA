@@ -23,7 +23,9 @@ __decorate([
     __metadata("design:type", Number)
 ], QueryAvailabilityDto.prototype, "scheduleId", void 0);
 __decorate([
-    (0, class_validator_1.Matches)(/^\d{4}-\d{2}-\d{2}$/, { message: 'date harus berformat YYYY-MM-DD' }),
+    (0, class_validator_1.Matches)(/^\d{4}-\d{2}-\d{2}$/, {
+        message: 'date harus berformat YYYY-MM-DD',
+    }),
     __metadata("design:type", String)
 ], QueryAvailabilityDto.prototype, "date", void 0);
 //# sourceMappingURL=query-availability.dto.js.map

@@ -49,7 +49,10 @@ let McuService = class McuService {
         return booking;
     }
     async createBooking(dto) {
-        const pkg = await this.pkgRepo.findOneBy({ id: dto.mcuPackageId, isActive: true });
+        const pkg = await this.pkgRepo.findOneBy({
+            id: dto.mcuPackageId,
+            isActive: true,
+        });
         if (!pkg)
             throw new common_1.NotFoundException('Paket MCU tidak ditemukan');
         const today = new Date();

@@ -26,16 +26,16 @@ export class AppointmentsController {
     return this.service.create(dto);
   }
 
-  @Get('code/:bookingCode')
-  findByCode(@Param('bookingCode') bookingCode: string) {
-    return this.service.findByCode(bookingCode);
+  @Get(':code')
+  findOne(@Param('code') code: string) {
+    return this.service.findByCode(code);
   }
 
-  @Patch(':bookingCode/cancel')
+  @Patch(':code/cancel')
   cancel(
-    @Param('bookingCode') bookingCode: string,
+    @Param('code') code: string,
     @Body() dto: CancelAppointmentDto,
   ) {
-    return this.service.cancel(bookingCode, dto);
+    return this.service.cancel(code, dto);
   }
 }

@@ -53,7 +53,11 @@ let AppointmentsService = class AppointmentsService {
             throw new common_1.NotFoundException('Jadwal praktik tidak ditemukan');
         this.assertBookableDate(schedule, q.date);
         const active = await this.repo.find({
-            where: { scheduleId: schedule.id, appointmentDate: q.date, status: (0, typeorm_2.Not)(enums_1.BookingStatus.CANCELLED) },
+            where: {
+                scheduleId: schedule.id,
+                appointmentDate: q.date,
+                status: (0, typeorm_2.Not)(enums_1.BookingStatus.CANCELLED),
+            },
         });
         const taken = new Set(active.map((a) => a.slotTime.slice(0, 5)));
         const remaining = Math.max(schedule.quota - active.length, 0);
@@ -80,7 +84,9 @@ let AppointmentsService = class AppointmentsService {
             });
             if (!schedule)
                 throw new common_1.NotFoundException('Jadwal praktik tidak ditemukan');
-            const doctor = await manager.findOne(doctor_entity_1.Doctor, { where: { id: schedule.doctorId, isActive: true } });
+            const doctor = await manager.findOne(doctor_entity_1.Doctor, {
+                where: { id: schedule.doctorId, isActive: true },
+            });
             if (!doctor)
                 throw new common_1.NotFoundException('Dokter tidak tersedia');
             this.assertBookableDate(schedule, dto.appointmentDate);
@@ -161,10 +167,12 @@ let AppointmentsService = class AppointmentsService {
             });
             if (!booking)
                 throw new common_1.NotFoundException('Kode booking tidak ditemukan');
-            if ((0, phone_1.normalizePhone)(booking.patientPhone) !== (0, phone_1.normalizePhone)(dto.patientPhone)) {
+            if ((0, phone_1.normalizePhone)(booking.patientPhone) !==
+                (0, phone_1.normalizePhone)(dto.patientPhone)) {
                 throw new common_1.ForbiddenException('Nomor HP tidak cocok dengan data booking');
             }
-            if (booking.status !== enums_1.BookingStatus.PENDING && booking.status !== enums_1.BookingStatus.CONFIRMED) {
+            if (booking.status !== enums_1.BookingStatus.PENDING &&
+                booking.status !== enums_1.BookingStatus.CONFIRMED) {
                 throw new common_1.BadRequestException(`Booking berstatus "${booking.status}" tidak dapat dibatalkan`);
             }
             booking.status = enums_1.BookingStatus.CANCELLED;

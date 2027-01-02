@@ -35,7 +35,10 @@ let DoctorsService = class DoctorsService {
         if (q.day !== undefined) {
             qb.andWhere('d.id IN (SELECT doctor_id FROM schedules WHERE day_of_week = :day)', { day: q.day });
         }
-        return qb.orderBy('d.name', 'ASC').addOrderBy('sc.dayOfWeek', 'ASC').getMany();
+        return qb
+            .orderBy('d.name', 'ASC')
+            .addOrderBy('sc.dayOfWeek', 'ASC')
+            .getMany();
     }
     async findOne(id) {
         const doctor = await this.repo.findOne({

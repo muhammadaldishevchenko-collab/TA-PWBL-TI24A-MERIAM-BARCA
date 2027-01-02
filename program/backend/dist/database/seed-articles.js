@@ -14,5 +14,8 @@ async function run() {
     console.log('Seed artikel selesai');
     await data_source_1.AppDataSource.destroy();
 }
-run().catch((e) => { console.error(e); process.exit(1); });
+run().catch((e) => {
+    console.error(e);
+    process.exit(1);
+});
 //# sourceMappingURL=seed-articles.js.map

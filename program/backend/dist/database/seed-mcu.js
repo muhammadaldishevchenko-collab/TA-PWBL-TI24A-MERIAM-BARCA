@@ -14,5 +14,8 @@ async function run() {
     console.log('Seed paket MCU selesai');
     await data_source_1.AppDataSource.destroy();
 }
-run().catch((e) => { console.error(e); process.exit(1); });
+run().catch((e) => {
+    console.error(e);
+    process.exit(1);
+});
 //# sourceMappingURL=seed-mcu.js.map

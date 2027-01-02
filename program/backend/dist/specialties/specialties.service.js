@@ -26,7 +26,10 @@ let SpecialtiesService = class SpecialtiesService {
         return this.repo.find({ order: { name: 'ASC' } });
     }
     async findBySlug(slug) {
-        const specialty = await this.repo.findOne({ where: { slug }, relations: { doctors: true } });
+        const specialty = await this.repo.findOne({
+            where: { slug },
+            relations: { doctors: true },
+        });
         if (!specialty)
             throw new common_1.NotFoundException('Poli tidak ditemukan');
         return specialty;

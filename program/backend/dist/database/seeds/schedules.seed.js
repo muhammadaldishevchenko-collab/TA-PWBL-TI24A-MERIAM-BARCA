@@ -9,8 +9,22 @@ async function seedSchedules(ds) {
         return console.log('- schedules: sudah ada, dilewati');
     const doctors = await ds.getRepository(doctor_entity_1.Doctor).find({ order: { id: 'ASC' } });
     const rows = doctors.flatMap((d, i) => [
-        { doctorId: d.id, dayOfWeek: (i % 5) + 1, startTime: '08:00', endTime: '12:00', slotMinutes: 30, quota: 8 },
-        { doctorId: d.id, dayOfWeek: ((i + 2) % 5) + 1, startTime: '16:00', endTime: '20:00', slotMinutes: 30, quota: 8 },
+        {
+            doctorId: d.id,
+            dayOfWeek: (i % 5) + 1,
+            startTime: '08:00',
+            endTime: '12:00',
+            slotMinutes: 30,
+            quota: 8,
+        },
+        {
+            doctorId: d.id,
+            dayOfWeek: ((i + 2) % 5) + 1,
+            startTime: '16:00',
+            endTime: '20:00',
+            slotMinutes: 30,
+            quota: 8,
+        },
     ]);
     await repo.save(rows.map((r) => repo.create(r)));
     console.log('- schedules: ' + rows.length + ' data');

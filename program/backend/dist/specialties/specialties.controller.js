@@ -20,8 +20,12 @@ let SpecialtiesController = class SpecialtiesController {
     constructor(service) {
         this.service = service;
     }
-    findAll() { return this.service.findAll(); }
-    findOne(slug) { return this.service.findBySlug(slug); }
+    findAll() {
+        return this.service.findAll();
+    }
+    findOne(slug) {
+        return this.service.findBySlug(slug);
+    }
 };
 exports.SpecialtiesController = SpecialtiesController;
 __decorate([

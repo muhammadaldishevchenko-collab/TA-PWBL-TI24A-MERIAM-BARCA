@@ -28,11 +28,15 @@ __decorate([
     __metadata("design:type", Number)
 ], CreateAppointmentDto.prototype, "scheduleId", void 0);
 __decorate([
-    (0, class_validator_1.Matches)(/^\d{4}-\d{2}-\d{2}$/, { message: 'Tanggal harus berformat YYYY-MM-DD' }),
+    (0, class_validator_1.Matches)(/^\d{4}-\d{2}-\d{2}$/, {
+        message: 'Tanggal harus berformat YYYY-MM-DD',
+    }),
     __metadata("design:type", String)
 ], CreateAppointmentDto.prototype, "appointmentDate", void 0);
 __decorate([
-    (0, class_validator_1.Matches)(/^([01]\d|2[0-3]):[0-5]\d$/, { message: 'Jam slot harus berformat HH:mm' }),
+    (0, class_validator_1.Matches)(/^([01]\d|2[0-3]):[0-5]\d$/, {
+        message: 'Jam slot harus berformat HH:mm',
+    }),
     __metadata("design:type", String)
 ], CreateAppointmentDto.prototype, "slotTime", void 0);
 __decorate([

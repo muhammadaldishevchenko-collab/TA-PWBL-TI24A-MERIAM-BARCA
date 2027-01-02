@@ -19,7 +19,8 @@ let AllExceptionsFilter = class AllExceptionsFilter {
             message =
                 typeof body === 'string'
                     ? body
-                    : (body.message ?? exception.message);
+                    : (body.message ??
+                        exception.message);
         }
         else {
             console.error(exception);
