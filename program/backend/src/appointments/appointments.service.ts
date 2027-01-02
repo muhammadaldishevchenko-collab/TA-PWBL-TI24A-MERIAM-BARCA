@@ -1,5 +1,5 @@
 import {
-  BadRequestException, ConflictException, Injectable,
+  BadRequestException, ConflictException, ForbiddenException, Injectable,
   InternalServerErrorException, NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -10,6 +10,7 @@ import { generateBookingCode } from '../common/utils/booking-code';
 import { normalizePhone } from '../common/utils/phone';
 import { addDays, dayOfWeekOf, generateSlots, isPastSlot, isRealDate, todayStr } from '../common/utils/time';
 import { Schedule } from '../schedules/entities/schedule.entity';
+import { CancelAppointmentDto } from './dto/cancel-appointment.dto';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
 import { QueryAvailabilityDto } from './dto/query-availability.dto';
 import { Appointment } from './entities/appointment.entity';
@@ -200,5 +201,24 @@ export class AppointmentsService {
       throw new NotFoundException('Kode booking tidak ditemukan');
     }
     return appointment;
+  }
+
+  async cancel(bookingCode: string, dto: CancelAppointmentDto) {
+    const appointment = await this.findByCode(bookingCode);
+
+    if (normalizePhone(appointment.patientPhone) !== normalizePhone(dto.patientPhone)) {
+      throw new ForbiddenException('Nomor HP tidak cocok dengan data booking');
+    }
+
+    if (appointment.status === BookingStatus.CANCELLED) {
+      throw new ConflictException('Booking sudah dibatalkan sebelumnya');
+    }
+
+    if (appointment.status === BookingStatus.COMPLETED) {
+      throw new BadRequestException('Booking yang sudah selesai tidak dapat dibatalkan');
+    }
+
+    appointment.status = BookingStatus.CANCELLED;
+    return this.repo.save(appointment);
   }
 }
