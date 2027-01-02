@@ -29,11 +29,11 @@ let AppointmentsController = class AppointmentsController {
     create(dto) {
         return this.service.create(dto);
     }
-    findByCode(bookingCode) {
-        return this.service.findByCode(bookingCode);
+    findOne(code) {
+        return this.service.findByCode(code);
     }
-    cancel(bookingCode, dto) {
-        return this.service.cancel(bookingCode, dto);
+    cancel(code, dto) {
+        return this.service.cancel(code, dto);
     }
 };
 exports.AppointmentsController = AppointmentsController;
@@ -52,15 +52,15 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], AppointmentsController.prototype, "create", null);
 __decorate([
-    (0, common_1.Get)('code/:bookingCode'),
-    __param(0, (0, common_1.Param)('bookingCode')),
+    (0, common_1.Get)(':code'),
+    __param(0, (0, common_1.Param)('code')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
-], AppointmentsController.prototype, "findByCode", null);
+], AppointmentsController.prototype, "findOne", null);
 __decorate([
-    (0, common_1.Patch)(':bookingCode/cancel'),
-    __param(0, (0, common_1.Param)('bookingCode')),
+    (0, common_1.Patch)(':code/cancel'),
+    __param(0, (0, common_1.Param)('code')),
     __param(1, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String, cancel_appointment_dto_1.CancelAppointmentDto]),

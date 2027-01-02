@@ -19,6 +19,6 @@ export declare class AppointmentsController {
         }[];
     }>;
     create(dto: CreateAppointmentDto): Promise<import("./entities/appointment.entity").Appointment>;
-    findByCode(bookingCode: string): Promise<import("./entities/appointment.entity").Appointment>;
-    cancel(bookingCode: string, dto: CancelAppointmentDto): Promise<import("./entities/appointment.entity").Appointment>;
+    findOne(code: string): Promise<import("./entities/appointment.entity").Appointment>;
+    cancel(code: string, dto: CancelAppointmentDto): Promise<import("./entities/appointment.entity").Appointment>;
 }
