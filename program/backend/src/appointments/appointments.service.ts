@@ -189,4 +189,16 @@ export class AppointmentsService {
       }
     });
   }
+
+  async findByCode(bookingCode: string) {
+    const normalizedCode = bookingCode.trim().toUpperCase();
+    const appointment = await this.repo.findOne({
+      where: { bookingCode: normalizedCode },
+      relations: ['doctor', 'doctor.specialty', 'schedule'],
+    });
+    if (!appointment) {
+      throw new NotFoundException('Kode booking tidak ditemukan');
+    }
+    return appointment;
+  }
 }
