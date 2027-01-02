@@ -1,0 +1,64 @@
+@baseUrl = http://localhost:4000/api
+@scheduleId = 1
+@date = 2027-01-04
+@code = HSD-2027-XXXX
+
+GET {{baseUrl}}/appointments/availability?scheduleId={{scheduleId}}&date={{date}}
+
+###
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "scheduleId": {{scheduleId}},
+  "appointmentDate": "{{date}}",
+  "slotTime": "08:00",
+  "patientName": "Budi",
+  "patientPhone": "081234567890",
+  "complaint": "Demam"
+}
+
+###
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "scheduleId": {{scheduleId}},
+  "appointmentDate": "{{date}}",
+  "slotTime": "08:00",
+  "patientName": "Budi",
+  "patientPhone": "081234567890",
+  "complaint": "Demam"
+}
+
+###
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{
+  "scheduleId": {{scheduleId}},
+  "appointmentDate": "{{date}}",
+  "slotTime": "08:30",
+  "patientName": "Siti",
+  "patientPhone": "08123",
+  "complaint": "Batuk"
+}
+
+###
+GET {{baseUrl}}/appointments/{{code}}
+
+###
+PATCH {{baseUrl}}/appointments/{{code}}/cancel
+Content-Type: application/json
+
+{
+  "patientPhone": "081234567890"
+}
+
+###
+PATCH {{baseUrl}}/appointments/{{code}}/cancel
+Content-Type: application/json
+
+{
+  "patientPhone": "089999999999"
+}
