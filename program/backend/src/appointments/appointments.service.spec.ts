@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BookingStatus } from '../common/enums';
+import { addDays, dayOfWeekOf, todayStr } from '../common/utils/time';
 import { Schedule } from '../schedules/entities/schedule.entity';
 import { AppointmentsService } from './appointments.service';
 import { Appointment } from './entities/appointment.entity';
@@ -69,10 +70,13 @@ describe('AppointmentsService', () => {
   });
 
   it('menolak booking jika kuota slot sudah penuh dalam transaksi', async () => {
+    const tomorrow = addDays(todayStr(), 1);
+    const dayOfWeek = dayOfWeekOf(tomorrow);
+
     mockScheduleRepo.findOne.mockResolvedValue({
       id: 1,
       doctorId: 10,
-      dayOfWeek: 6, // Sabtu
+      dayOfWeek,
       startTime: '08:00',
       endTime: '10:00',
       slotMinutes: 30,
@@ -88,7 +92,7 @@ describe('AppointmentsService', () => {
     await expect(
       service.create({
         scheduleId: 1,
-        appointmentDate: '2027-01-02',
+        appointmentDate: tomorrow,
         slotTime: '08:00',
         patientName: 'Budi',
         patientPhone: '081234567890',
