@@ -15,8 +15,11 @@ describe('AppController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.health()).toBe('Hello World!');
+    it('should return health status', () => {
+      expect(appController.health()).toEqual({
+        message: 'API RS Husada berjalan',
+        success: true,
+      });
     });
   });
 });
