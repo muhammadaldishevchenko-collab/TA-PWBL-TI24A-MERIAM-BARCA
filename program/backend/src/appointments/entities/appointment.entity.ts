@@ -1,4 +1,11 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, type Relation } from 'typeorm';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  type Relation,
+} from 'typeorm';
 import { CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
 import { BookingStatus } from '../../common/enums';
 import { Doctor } from '../../doctors/entities/doctor.entity';

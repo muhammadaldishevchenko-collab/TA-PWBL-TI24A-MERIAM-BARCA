@@ -37,18 +37,24 @@ export class McuService {
       where: { bookingCode: code.toUpperCase() },
       relations: { mcuPackage: true },
     });
-    if (!booking) throw new NotFoundException('Kode booking MCU tidak ditemukan');
+    if (!booking)
+      throw new NotFoundException('Kode booking MCU tidak ditemukan');
     return booking;
   }
 
   async createBooking(dto: CreateMcuBookingDto) {
-    const pkg = await this.pkgRepo.findOneBy({ id: dto.mcuPackageId, isActive: true });
+    const pkg = await this.pkgRepo.findOneBy({
+      id: dto.mcuPackageId,
+      isActive: true,
+    });
     if (!pkg) throw new NotFoundException('Paket MCU tidak ditemukan');
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     if (new Date(dto.plannedDate) < today) {
-      throw new BadRequestException('Tanggal rencana pemeriksaan tidak boleh di masa lalu');
+      throw new BadRequestException(
+        'Tanggal rencana pemeriksaan tidak boleh di masa lalu',
+      );
     }
 
     for (let i = 0; i < 5; i++) {
@@ -64,6 +70,8 @@ export class McuService {
         if (e?.code !== '23505') throw e;
       }
     }
-    throw new InternalServerErrorException('Gagal membuat kode booking, silakan coba lagi');
+    throw new InternalServerErrorException(
+      'Gagal membuat kode booking, silakan coba lagi',
+    );
   }
 }

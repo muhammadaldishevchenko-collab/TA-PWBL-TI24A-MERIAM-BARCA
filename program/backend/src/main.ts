@@ -18,9 +18,9 @@ async function bootstrap() {
 
   app.useGlobalPipes(
     new ValidationPipe({
-      whitelist: true,            // buang field yang tidak ada di DTO
+      whitelist: true, // buang field yang tidak ada di DTO
       forbidNonWhitelisted: true, // tolak jika ada field asing
-      transform: true,            // ubah tipe data otomatis sesuai DTO
+      transform: true, // ubah tipe data otomatis sesuai DTO
     }),
   );
 

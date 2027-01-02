@@ -2,7 +2,8 @@ export const paketKaryawan = {
   name: 'Paket MCU Karyawan',
   slug: 'paket-mcu-karyawan',
   price: 1450000,
-  description: 'Paket pemeriksaan berkala untuk karyawan perusahaan, mencakup fungsi organ utama.',
+  description:
+    'Paket pemeriksaan berkala untuk karyawan perusahaan, mencakup fungsi organ utama.',
   items: [
     'Pemeriksaan fisik & konsultasi dokter',
     'Darah lengkap',
@@ -14,5 +15,6 @@ export const paketKaryawan = {
     'Rontgen thorax',
     'EKG',
   ],
-  preparation: 'Puasa 10-12 jam. Hindari makanan berlemak dan alkohol 24 jam sebelumnya.',
+  preparation:
+    'Puasa 10-12 jam. Hindari makanan berlemak dan alkohol 24 jam sebelumnya.',
 };

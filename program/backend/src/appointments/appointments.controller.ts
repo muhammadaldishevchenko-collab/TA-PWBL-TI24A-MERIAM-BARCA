@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { AppointmentsService } from './appointments.service';
 import { CancelAppointmentDto } from './dto/cancel-appointment.dto';
 import { CreateAppointmentDto } from './dto/create-appointment.dto';
@@ -24,7 +32,10 @@ export class AppointmentsController {
   }
 
   @Patch(':bookingCode/cancel')
-  cancel(@Param('bookingCode') bookingCode: string, @Body() dto: CancelAppointmentDto) {
+  cancel(
+    @Param('bookingCode') bookingCode: string,
+    @Body() dto: CancelAppointmentDto,
+  ) {
     return this.service.cancel(bookingCode, dto);
   }
 }

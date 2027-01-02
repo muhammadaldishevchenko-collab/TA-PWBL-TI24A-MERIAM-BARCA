@@ -2,7 +2,8 @@ export const paketPraNikah = {
   name: 'Paket MCU Pra-Nikah',
   slug: 'paket-mcu-pra-nikah',
   price: 1850000,
-  description: 'Persiapan kesehatan calon pengantin untuk merencanakan keluarga yang sehat.',
+  description:
+    'Persiapan kesehatan calon pengantin untuk merencanakan keluarga yang sehat.',
   items: [
     'Konsultasi dokter',
     'Darah lengkap & golongan darah',

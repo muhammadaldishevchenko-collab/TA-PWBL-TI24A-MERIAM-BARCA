@@ -1,6 +1,10 @@
 import {
-  BadRequestException, ConflictException, ForbiddenException,
-  Injectable, InternalServerErrorException, NotFoundException,
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Not, Repository } from 'typeorm';
@@ -8,7 +12,14 @@ import { DAY_NAMES_ID, MAX_DAYS_AHEAD } from '../common/constants';
 import { BookingStatus } from '../common/enums';
 import { generateBookingCode } from '../common/utils/booking-code';
 import { normalizePhone } from '../common/utils/phone';
-import { addDays, dayOfWeekOf, generateSlots, isPastSlot, isRealDate, todayStr } from '../common/utils/time';
+import {
+  addDays,
+  dayOfWeekOf,
+  generateSlots,
+  isPastSlot,
+  isRealDate,
+  todayStr,
+} from '../common/utils/time';
 import { Doctor } from '../doctors/entities/doctor.entity';
 import { Schedule } from '../schedules/entities/schedule.entity';
 import { CancelAppointmentDto } from './dto/cancel-appointment.dto';
@@ -28,9 +39,14 @@ export class AppointmentsService {
   private assertBookableDate(schedule: Schedule, date: string) {
     if (!isRealDate(date)) throw new BadRequestException('Tanggal tidak valid');
     const today = todayStr();
-    if (date < today) throw new BadRequestException('Tanggal kunjungan tidak boleh di masa lalu');
+    if (date < today)
+      throw new BadRequestException(
+        'Tanggal kunjungan tidak boleh di masa lalu',
+      );
     if (date > addDays(today, MAX_DAYS_AHEAD)) {
-      throw new BadRequestException(`Booking maksimal ${MAX_DAYS_AHEAD} hari ke depan`);
+      throw new BadRequestException(
+        `Booking maksimal ${MAX_DAYS_AHEAD} hari ke depan`,
+      );
     }
     const day = dayOfWeekOf(date);
     if (day !== schedule.dayOfWeek) {
@@ -43,17 +59,26 @@ export class AppointmentsService {
   // N17: service cek ketersediaan slot
   async getAvailability(q: QueryAvailabilityDto) {
     const schedule = await this.scheduleRepo.findOneBy({ id: q.scheduleId });
-    if (!schedule) throw new NotFoundException('Jadwal praktik tidak ditemukan');
+    if (!schedule)
+      throw new NotFoundException('Jadwal praktik tidak ditemukan');
     this.assertBookableDate(schedule, q.date);
 
     // booking AKTIF saja (yang dibatalkan tidak menghabiskan slot/kuota)
     const active = await this.repo.find({
-      where: { scheduleId: schedule.id, appointmentDate: q.date, status: Not(BookingStatus.CANCELLED) },
+      where: {
+        scheduleId: schedule.id,
+        appointmentDate: q.date,
+        status: Not(BookingStatus.CANCELLED),
+      },
     });
     const taken = new Set(active.map((a) => a.slotTime.slice(0, 5)));
     const remaining = Math.max(schedule.quota - active.length, 0);
 
-    const slots = generateSlots(schedule.startTime, schedule.endTime, schedule.slotMinutes).map((time) => ({
+    const slots = generateSlots(
+      schedule.startTime,
+      schedule.endTime,
+      schedule.slotMinutes,
+    ).map((time) => ({
       time,
       available: remaining > 0 && !taken.has(time) && !isPastSlot(q.date, time),
     }));
@@ -78,15 +103,22 @@ export class AppointmentsService {
         where: { id: dto.scheduleId },
         lock: { mode: 'pessimistic_write' },
       });
-      if (!schedule) throw new NotFoundException('Jadwal praktik tidak ditemukan');
+      if (!schedule)
+        throw new NotFoundException('Jadwal praktik tidak ditemukan');
 
-      const doctor = await manager.findOne(Doctor, { where: { id: schedule.doctorId, isActive: true } });
+      const doctor = await manager.findOne(Doctor, {
+        where: { id: schedule.doctorId, isActive: true },
+      });
       if (!doctor) throw new NotFoundException('Dokter tidak tersedia');
 
       this.assertBookableDate(schedule, dto.appointmentDate);
 
       // N21: validasi slot waktu
-      const validSlots = generateSlots(schedule.startTime, schedule.endTime, schedule.slotMinutes);
+      const validSlots = generateSlots(
+        schedule.startTime,
+        schedule.endTime,
+        schedule.slotMinutes,
+      );
       if (!validSlots.includes(dto.slotTime)) {
         throw new BadRequestException('Jam tersebut bukan slot praktik dokter');
       }
@@ -103,7 +135,9 @@ export class AppointmentsService {
         },
       });
       if (activeCount >= schedule.quota) {
-        throw new ConflictException('Kuota praktik pada tanggal ini sudah penuh');
+        throw new ConflictException(
+          'Kuota praktik pada tanggal ini sudah penuh',
+        );
       }
 
       // N23: nomor antrean & simpan
@@ -147,11 +181,16 @@ export class AppointmentsService {
         if (e?.code !== '23505') throw e;
 
         if (e.constraint === 'uq_active_slot') {
-          throw new ConflictException('Slot ini baru saja dipesan pasien lain. Silakan pilih slot lain.');
+          throw new ConflictException(
+            'Slot ini baru saja dipesan pasien lain. Silakan pilih slot lain.',
+          );
         }
       }
     }
-    if (!code) throw new InternalServerErrorException('Gagal membuat kode booking, silakan coba lagi');
+    if (!code)
+      throw new InternalServerErrorException(
+        'Gagal membuat kode booking, silakan coba lagi',
+      );
     return this.findByCode(code);
   }
 
@@ -174,11 +213,21 @@ export class AppointmentsService {
       });
       if (!booking) throw new NotFoundException('Kode booking tidak ditemukan');
 
-      if (normalizePhone(booking.patientPhone) !== normalizePhone(dto.patientPhone)) {
-        throw new ForbiddenException('Nomor HP tidak cocok dengan data booking');
+      if (
+        normalizePhone(booking.patientPhone) !==
+        normalizePhone(dto.patientPhone)
+      ) {
+        throw new ForbiddenException(
+          'Nomor HP tidak cocok dengan data booking',
+        );
       }
-      if (booking.status !== BookingStatus.PENDING && booking.status !== BookingStatus.CONFIRMED) {
-        throw new BadRequestException(`Booking berstatus "${booking.status}" tidak dapat dibatalkan`);
+      if (
+        booking.status !== BookingStatus.PENDING &&
+        booking.status !== BookingStatus.CONFIRMED
+      ) {
+        throw new BadRequestException(
+          `Booking berstatus "${booking.status}" tidak dapat dibatalkan`,
+        );
       }
       booking.status = BookingStatus.CANCELLED;
       await manager.save(booking);

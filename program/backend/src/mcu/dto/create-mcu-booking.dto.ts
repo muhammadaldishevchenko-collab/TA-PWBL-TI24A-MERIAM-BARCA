@@ -16,7 +16,10 @@ export class CreateMcuBookingDto {
   @IsInt({ message: 'Paket MCU wajib dipilih' })
   mcuPackageId: number;
 
-  @IsDateString({}, { message: 'Tanggal rencana tidak valid (format YYYY-MM-DD)' })
+  @IsDateString(
+    {},
+    { message: 'Tanggal rencana tidak valid (format YYYY-MM-DD)' },
+  )
   plannedDate: string;
 
   @IsString()

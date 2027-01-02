@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -93,7 +98,15 @@ describe('AppointmentsService', () => {
 
     manager.findOne.mockImplementation(async (entity: any) => {
       if (entity === Schedule) {
-        return { id: 1, doctorId: 10, dayOfWeek, startTime: '08:00', endTime: '10:00', slotMinutes: 30, quota: 1 };
+        return {
+          id: 1,
+          doctorId: 10,
+          dayOfWeek,
+          startTime: '08:00',
+          endTime: '10:00',
+          slotMinutes: 30,
+          quota: 1,
+        };
       }
       if (entity === Doctor) return { id: 10, isActive: true };
       return null;
@@ -125,6 +138,8 @@ describe('AppointmentsService', () => {
 
   it('melempar NotFoundException jika kode booking tidak ada', async () => {
     manager.findOne.mockResolvedValueOnce(null);
-    await expect(service.findByCode('HSD-2027-NONE')).rejects.toThrow(NotFoundException);
+    await expect(service.findByCode('HSD-2027-NONE')).rejects.toThrow(
+      NotFoundException,
+    );
   });
 });

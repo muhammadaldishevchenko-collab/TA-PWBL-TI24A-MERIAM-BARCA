@@ -1,4 +1,10 @@
-import { IsEnum, IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsString,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 import { PHONE_REGEX } from '../../common/constants';
 import { ServiceRequestType } from '../../common/enums';
 

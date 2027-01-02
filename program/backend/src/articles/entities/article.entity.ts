@@ -1,4 +1,9 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 
 @Entity('articles')
 export class Article {
@@ -8,6 +13,7 @@ export class Article {
   @Column({ length: 80 }) category: string;
   @Column({ type: 'text' }) excerpt: string;
   @Column({ type: 'text' }) content: string;
-  @Column({ type: 'varchar', length: 255, nullable: true }) imageUrl: string | null;
+  @Column({ type: 'varchar', length: 255, nullable: true }) imageUrl:
+    string | null;
   @CreateDateColumn() publishedAt: Date;
 }

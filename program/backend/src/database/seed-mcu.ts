@@ -12,4 +12,7 @@ async function run() {
   console.log('Seed paket MCU selesai');
   await AppDataSource.destroy();
 }
-run().catch((e) => { console.error(e); process.exit(1); });
+run().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

@@ -1,4 +1,11 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, type Relation } from 'typeorm';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  type Relation,
+} from 'typeorm';
 import { CreateDateColumn, UpdateDateColumn, Index } from 'typeorm';
 import { BookingStatus } from '../../common/enums';
 import { McuPackage } from './mcu-package.entity';
@@ -16,7 +23,8 @@ export class McuBooking {
   @Column({ type: 'date' }) plannedDate: string;
   @Column({ length: 150 }) patientName: string;
   @Column({ length: 20 }) patientPhone: string;
-  @Column({ type: 'varchar', length: 150, nullable: true }) patientEmail: string | null;
+  @Column({ type: 'varchar', length: 150, nullable: true }) patientEmail:
+    string | null;
   @Column({ type: 'text', nullable: true }) notes: string | null;
 
   @Column({ type: 'varchar', length: 20, default: BookingStatus.PENDING })

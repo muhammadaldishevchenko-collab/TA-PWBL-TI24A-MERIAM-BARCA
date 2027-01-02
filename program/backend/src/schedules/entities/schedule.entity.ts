@@ -1,6 +1,10 @@
 import {
-  Column, Entity, JoinColumn, ManyToOne,
-  PrimaryGeneratedColumn, type Relation,
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  type Relation,
 } from 'typeorm';
 
 import { Doctor } from '../../doctors/entities/doctor.entity';

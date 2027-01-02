@@ -15,5 +15,6 @@ describe('util tanggal', () => {
     expect(isRealDate('2027-02-31')).toBe(false);
     expect(isRealDate('2027-02-28')).toBe(true);
   });
-  it('addDays lintas tahun', () => expect(addDays('2026-12-31', 1)).toBe('2027-01-01'));
+  it('addDays lintas tahun', () =>
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01'));
 });

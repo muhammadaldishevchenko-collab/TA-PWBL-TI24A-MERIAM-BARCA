@@ -6,6 +6,9 @@ export function hashPassword(plain: string): Promise<string> {
   return hash(plain, SALT_ROUNDS);
 }
 
-export function comparePassword(plain: string, hashed: string): Promise<boolean> {
+export function comparePassword(
+  plain: string,
+  hashed: string,
+): Promise<boolean> {
   return compare(plain, hashed);
 }
